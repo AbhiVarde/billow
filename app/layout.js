@@ -1,0 +1,54 @@
+import "./globals.css";
+import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "sonner";
+
+export const metadata = {
+  title: {
+    default: "Billow",
+    template: "%s // Billow",
+  },
+  description:
+    "Billow helps vendors create GST-compliant invoices easily. No accounting knowledge required.",
+
+  applicationName: "Billow",
+
+  keywords: [
+    "GST invoice",
+    "GST billing",
+    "invoice generator",
+    "vendor billing",
+    "simple GST software",
+  ],
+
+  openGraph: {
+    title: "Billow // Simple GST Invoicing",
+    description:
+      "Create GST-compliant invoices in minutes. Built for vendors, not accountants.",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Billow // Simple GST Invoicing",
+    description:
+      "Simple GST invoice creation for vendors. No accounting knowledge needed.",
+  },
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body className="antialiased">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+          <Toaster position="bottom-right" />
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
