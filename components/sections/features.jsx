@@ -3,19 +3,23 @@ import { Container } from "@/components/container";
 const FEATURES = [
   {
     title: "Easy GST Invoices",
-    description: "Create GST-ready invoices in a few simple steps.",
+    description:
+      "Create GST-ready invoices with automatic tax handling and clean layouts.",
   },
   {
     title: "GST-Compliant PDFs",
-    description: "Download clean, GST-ready invoice PDFs accepted everywhere.",
+    description:
+      "Generate professional, GST-compliant PDFs that work for sharing and printing.",
   },
   {
-    title: "No Accounting Terms",
-    description: "Built for vendors, not accountants.",
+    title: "Customers & Products",
+    description:
+      "Manage customers and products in one place for faster invoice creation.",
   },
   {
     title: "Fast & Clean",
-    description: "Finish billing in 2–3 minutes.",
+    description:
+      "A focused dashboard that helps you finish billing in just a few minutes.",
   },
 ];
 

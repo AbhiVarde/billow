@@ -3,19 +3,27 @@ import { Container } from "@/components/container";
 const STEPS = [
   {
     title: "Login",
-    description: "Sign in to your Billow account to get started.",
+    description: "Sign in to your Billow account to access your dashboard.",
   },
   {
     title: "Add business details",
-    description: "Enter your business and GST information once.",
+    description:
+      "Set up your business and GST information once. You can update it anytime.",
+  },
+  {
+    title: "Add customers & products",
+    description:
+      "Add your customers and products so invoices can be created smoothly.",
   },
   {
     title: "Create invoice",
-    description: "Create a GST-ready invoice in a few clicks.",
+    description:
+      "Select a customer, add products, and generate a GST-ready invoice.",
   },
   {
     title: "Download or share",
-    description: "Download PDFs or share invoices instantly.",
+    description:
+      "Download the invoice PDF or share it instantly with your customer.",
   },
 ];
 
