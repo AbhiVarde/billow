@@ -42,11 +42,6 @@ export default function CreateInvoicePage() {
 
   const [quantity, setQuantity] = useState("1");
 
-  const inputClass =
-    "bg-background! placeholder:text-muted-foreground! focus-visible:ring-0 focus-visible:ring-offset-0";
-  const selectTriggerClass =
-    "w-full h-9 bg-background! data-[placeholder]:text-muted-foreground! focus:ring-0 focus:ring-offset-0 border-input";
-
   useEffect(() => {
     loadData();
   }, []);
@@ -233,7 +228,7 @@ export default function CreateInvoicePage() {
                           value={selectedCustomerId}
                           onValueChange={setSelectedCustomerId}
                         >
-                          <SelectTrigger className={selectTriggerClass}>
+                          <SelectTrigger>
                             <SelectValue placeholder="Choose a customer" />
                           </SelectTrigger>
                           <SelectContent>
@@ -275,7 +270,6 @@ export default function CreateInvoicePage() {
                         <div className="space-y-1.5">
                           <Label>Customer Name *</Label>
                           <Input
-                            className={inputClass}
                             placeholder="Enter customer name"
                             value={customerName}
                             onChange={(e) => setCustomerName(e.target.value)}
@@ -284,7 +278,6 @@ export default function CreateInvoicePage() {
                         <div className="space-y-1.5">
                           <Label>GSTIN (optional)</Label>
                           <Input
-                            className={inputClass}
                             placeholder="Enter GSTIN"
                             value={customerGstin}
                             onChange={(e) =>
@@ -295,7 +288,6 @@ export default function CreateInvoicePage() {
                         <div className="space-y-1.5">
                           <Label>State *</Label>
                           <Input
-                            className={inputClass}
                             placeholder="Enter state"
                             value={customerState}
                             onChange={(e) => setCustomerState(e.target.value)}
@@ -342,7 +334,7 @@ export default function CreateInvoicePage() {
                           value={selectedProductId}
                           onValueChange={setSelectedProductId}
                         >
-                          <SelectTrigger className={selectTriggerClass}>
+                          <SelectTrigger>
                             <SelectValue placeholder="Choose a product" />
                           </SelectTrigger>
                           <SelectContent>
@@ -394,7 +386,6 @@ export default function CreateInvoicePage() {
                         <div className="space-y-1.5">
                           <Label>Product/Service Name *</Label>
                           <Input
-                            className={inputClass}
                             placeholder="e.g. Website Development"
                             value={productName}
                             onChange={(e) => setProductName(e.target.value)}
@@ -403,7 +394,6 @@ export default function CreateInvoicePage() {
                         <div className="space-y-1.5">
                           <Label>HSN / SAC Code (optional)</Label>
                           <Input
-                            className={inputClass}
                             placeholder="e.g. 998314"
                             value={productHsn}
                             onChange={(e) => setProductHsn(e.target.value)}
@@ -412,7 +402,6 @@ export default function CreateInvoicePage() {
                         <div className="space-y-1.5">
                           <Label>Price (₹) *</Label>
                           <Input
-                            className={inputClass}
                             type="number"
                             placeholder="Unit price"
                             value={productPrice}
@@ -422,7 +411,6 @@ export default function CreateInvoicePage() {
                         <div className="space-y-1.5">
                           <Label>GST % *</Label>
                           <Input
-                            className={inputClass}
                             type="number"
                             placeholder="e.g. 18"
                             value={productGst}
@@ -467,7 +455,6 @@ export default function CreateInvoicePage() {
                     <div className="space-y-1.5">
                       <Label>Quantity</Label>
                       <Input
-                        className={inputClass}
                         type="number"
                         min="1"
                         value={quantity}

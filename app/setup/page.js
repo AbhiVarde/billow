@@ -145,12 +145,6 @@ export default function SetupPage() {
     );
   }
 
-  const inputClass =
-    "bg-background! placeholder:text-muted-foreground! focus-visible:ring-0 focus-visible:ring-offset-0";
-
-  const selectTriggerClass =
-    "w-full h-9 bg-background! data-placeholder:text-muted-foreground! focus:ring-0 focus:ring-offset-0";
-
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar user={user} />
@@ -171,7 +165,6 @@ export default function SetupPage() {
               <div className="space-y-1.5">
                 <Label className="text-[13px]">Business Name</Label>
                 <Input
-                  className={inputClass}
                   placeholder="Enter your business name"
                   value={formData.businessName}
                   onChange={(e) =>
@@ -186,7 +179,6 @@ export default function SetupPage() {
               <div className="space-y-1.5">
                 <Label className="text-[13px]">GSTIN</Label>
                 <Input
-                  className={inputClass}
                   placeholder="Enter 15-digit GSTIN"
                   value={formData.gstin}
                   maxLength={15}
@@ -207,7 +199,7 @@ export default function SetupPage() {
                     setFormData({ ...formData, state: value })
                   }
                 >
-                  <SelectTrigger className={selectTriggerClass}>
+                  <SelectTrigger>
                     <SelectValue placeholder="Select your state" />
                   </SelectTrigger>
                   <SelectContent>
@@ -228,7 +220,7 @@ export default function SetupPage() {
                     setFormData({ ...formData, businessType: value })
                   }
                 >
-                  <SelectTrigger className={selectTriggerClass}>
+                  <SelectTrigger>
                     <SelectValue placeholder="Select business type" />
                   </SelectTrigger>
                   <SelectContent>
