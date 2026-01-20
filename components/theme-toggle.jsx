@@ -21,8 +21,8 @@ export function ThemeToggle() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className="
         relative
-        w-4
-        h-4
+        w-5
+        h-5
         flex
         items-center
         justify-center

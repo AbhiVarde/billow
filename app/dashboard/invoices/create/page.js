@@ -386,7 +386,7 @@ export default function CreateInvoicePage() {
                         <div className="space-y-1.5">
                           <Label>Product/Service Name *</Label>
                           <Input
-                            placeholder="e.g. Website Development"
+                            placeholder="e.g. Local Supplier"
                             value={productName}
                             onChange={(e) => setProductName(e.target.value)}
                           />

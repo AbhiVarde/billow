@@ -1,27 +1,5 @@
 import { Container } from "@/components/container";
-
-const FEATURES = [
-  {
-    title: "Easy GST Invoices",
-    description:
-      "Create GST-ready invoices with automatic tax handling and clean layouts.",
-  },
-  {
-    title: "GST-Compliant PDFs",
-    description:
-      "Generate professional, GST-compliant PDFs that work for sharing and printing.",
-  },
-  {
-    title: "Customers & Products",
-    description:
-      "Manage customers and products in one place for faster invoice creation.",
-  },
-  {
-    title: "Fast & Clean",
-    description:
-      "A focused dashboard that helps you finish billing in just a few minutes.",
-  },
-];
+import { FEATURES } from "@/app/contants";
 
 export function FeaturesSection() {
   return (

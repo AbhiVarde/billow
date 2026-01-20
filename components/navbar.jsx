@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { Equal, X } from "lucide-react";
+import { Equal, X, LogOut } from "lucide-react";
 import { Container } from "@/components/container";
 import { account } from "@/lib/appwrite";
 import { toast } from "sonner";
@@ -24,6 +24,18 @@ export function Navbar({ user = null }) {
     }
   };
 
+  const getInitials = (user) => {
+    if (user.name) {
+      return user.name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
+    }
+    return user.email.charAt(0).toUpperCase();
+  };
+
   if (user) {
     return (
       <header className="fixed top-0 left-0 z-50 w-full bg-background">
@@ -32,16 +44,19 @@ export function Navbar({ user = null }) {
             <h1 className="text-[17px] font-medium tracking-tight">Billow</h1>
 
             <div className="flex items-center gap-3">
-              <p className="hidden sm:block text-[13px] text-muted-foreground">
-                {user.email}
-              </p>
+              <div className="flex items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground text-[11px] font-medium">
+                {getInitials(user)}
+              </div>
+
               <ThemeToggle />
-              <Button
+
+              <button
                 onClick={handleLogout}
-                className="h-7 px-3 text-[13px] rounded-full font-normal bg-primary text-primary-foreground hover:bg-primary/90"
+                aria-label="Logout"
+                className="flex items-center justify-center w-5 h-5 rounded-full bg-transparent hover:opacity-70 transition cursor-pointer"
               >
-                Logout
-              </Button>
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
           </div>
         </Container>
