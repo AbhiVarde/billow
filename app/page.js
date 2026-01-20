@@ -9,6 +9,7 @@ import { Footer } from "@/components/footer";
 import { HeroSection } from "@/components/sections/hero";
 import { FeaturesSection } from "@/components/sections/features";
 import { HowItWorksSection } from "@/components/sections/howItWorks";
+import { FAQSection } from "@/components/sections/faqs";
 import { TryBillowSection } from "@/components/sections/cta";
 
 export default function Page() {
@@ -57,6 +58,7 @@ export default function Page() {
         <HeroSection />
         <FeaturesSection />
         <HowItWorksSection />
+        <FAQSection />
         <TryBillowSection />
       </main>
       <Footer />

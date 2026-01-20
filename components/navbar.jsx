@@ -36,6 +36,16 @@ export function Navbar({ user = null }) {
     return user.email.charAt(0).toUpperCase();
   };
 
+  const scrollToSection = (e, id) => {
+    e.preventDefault();
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+      history.replaceState(null, "", `#${id}`);
+      setIsMenuOpen(false);
+    }
+  };
+
   if (user) {
     return (
       <header className="fixed top-0 left-0 z-50 w-full bg-background">
@@ -73,14 +83,26 @@ export function Navbar({ user = null }) {
           </Link>
 
           <nav className="hidden md:flex items-center gap-4">
-            <Link href="/#features" className="text-[15px] hover:opacity-70">
+            <Link
+              href="#features"
+              onClick={(e) => scrollToSection(e, "features")}
+              className="text-[15px] hover:opacity-70"
+            >
               Features
             </Link>
             <Link
-              href="/#how-it-works"
+              href="#how-it-works"
+              onClick={(e) => scrollToSection(e, "how-it-works")}
               className="text-[15px] hover:opacity-70"
             >
               How it works
+            </Link>
+            <Link
+              href="#faqs"
+              onClick={(e) => scrollToSection(e, "faqs")}
+              className="text-[15px] hover:opacity-70"
+            >
+              FAQs
             </Link>
           </nav>
 
@@ -116,19 +138,25 @@ export function Navbar({ user = null }) {
           <Container className="h-full">
             <nav className="flex flex-col h-full pt-8 gap-3">
               <Link
-                href="/#features"
-                onClick={() => setIsMenuOpen(false)}
+                href="#features"
+                onClick={(e) => scrollToSection(e, "features")}
                 className="text-[16px] hover:opacity-70"
               >
                 Features
               </Link>
-
               <Link
-                href="/#how-it-works"
-                onClick={() => setIsMenuOpen(false)}
+                href="#how-it-works"
+                onClick={(e) => scrollToSection(e, "how-it-works")}
                 className="text-[16px] hover:opacity-70"
               >
                 How it works
+              </Link>
+              <Link
+                href="#faqs"
+                onClick={(e) => scrollToSection(e, "faqs")}
+                className="text-[16px] hover:opacity-70"
+              >
+                FAQs
               </Link>
 
               <div className="mt-auto pb-6">
