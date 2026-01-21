@@ -62,22 +62,22 @@ export const FAQS = [
   {
     question: "Are invoices created with Billow legally valid?",
     answer:
-      "Yes. Billow generates GST tax invoices that follow GST rules and are legally valid for business use.",
+      "Yes. Billow generates GST tax invoices that follow GST law (Section 31 of the CGST Act and Rule 46 of the CGST Rules), making them legally valid for business use.",
   },
   {
     question: "Is Billow government-approved?",
     answer:
-      "The government does not approve billing software. What matters is GST compliance, and Billow invoices follow GST rules.",
+      "The government does not approve billing software. What matters is whether invoices follow GST rules, and Billow invoices do.",
   },
   {
     question: "Can I use Billow invoices for E-Way Bills?",
     answer:
-      "Yes. You can use Billow invoices as a reference when generating E-Way Bills manually on the official government portal.",
+      "Yes. Billow invoices can be used as a reference when generating E-Way Bills manually on the official government portal.",
   },
   {
     question: "Can I use Billow along with Tally or MCS?",
     answer:
-      "Yes. Many users create invoices in Billow and continue using Tally or MCS for accounting and GST filing.",
+      "Yes. Many users create sales invoices in Billow and continue using Tally or MCS for accounting and GST filing.",
   },
   // {
   //   question: "How long does Pro plan activation take after payment?",
