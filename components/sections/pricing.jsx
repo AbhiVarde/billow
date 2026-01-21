@@ -1,5 +1,6 @@
 import { Container } from "@/components/container";
 import { Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export function PricingSection() {
   return (
@@ -36,7 +37,15 @@ export function PricingSection() {
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Basic customer management</span>
+                  <span>Basic customer & product management</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
+                  <span>Up to 5 customers</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
+                  <span>Up to 10 products</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 mt-0.5 text-foreground" />
@@ -49,7 +58,7 @@ export function PricingSection() {
               </ul>
             </div>
 
-            <div className="rounded-lg bg-card p-6">
+            <div className="rounded-lg bg-card p-6 flex flex-col">
               <h3 className="text-[16px] font-medium mb-1">Pro</h3>
               <p className="text-[14px] text-muted-foreground mb-4">
                 For growing businesses
@@ -62,7 +71,7 @@ export function PricingSection() {
                 </span>
               </div>
 
-              <ul className="space-y-2 text-[14px] text-muted-foreground">
+              <ul className="space-y-2 text-[14px] text-muted-foreground mb-6">
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 mt-0.5 text-foreground" />
                   <span>Up to 50 GST invoices per month</span>
@@ -73,6 +82,14 @@ export function PricingSection() {
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 mt-0.5 text-foreground" />
+                  <span>Up to 100 customers</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
+                  <span>Up to 200 products</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
                   <span>Share & download invoices</span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -80,6 +97,15 @@ export function PricingSection() {
                   <span>Priority support</span>
                 </li>
               </ul>
+
+              <Button
+                asChild
+                className="h-8 px-5 rounded-full text-[13px] bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer text-center"
+              >
+                <a href="mailto:teambillow@gmail.com?subject=Upgrade to Billow Pro&body=My registered email is _____">
+                  Upgrade to Pro
+                </a>
+              </Button>
             </div>
           </div>
         </div>
