@@ -79,16 +79,16 @@ export const FAQS = [
     answer:
       "Yes. Billow invoices can be used as a reference when generating E-Way Bills manually on the government portal.",
   },
-  {
-    question: "How long does Pro plan activation take after payment?",
-    answer:
-      "Pro is activated within minutes in most cases. If not active within 24 hours, please email teambillow@gmail.com, we’ll sort it out right away.",
-  },
-  {
-    question: "How can I contact Billow for support or upgrades?",
-    answer:
-      "For upgrading to Pro or any help (payment issues, activation delay, questions), just drop an email to teambillow@gmail.com. We reply fast!",
-  },
+  // {
+  //   question: "How long does Pro plan activation take after payment?",
+  //   answer:
+  //     "Pro is activated within minutes in most cases. If not active within 24 hours, please email teambillow@gmail.com, we’ll sort it out right away.",
+  // },
+  // {
+  //   question: "How can I contact Billow for support or upgrades?",
+  //   answer:
+  //     "For upgrading to Pro or any help (payment issues, activation delay, questions), just drop an email to teambillow@gmail.com. We reply fast!",
+  // },
 ];
 
 export const INDIAN_STATES = [
