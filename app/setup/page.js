@@ -184,14 +184,16 @@ export default function SetupPage() {
                 {businessData ? "Business Profile" : "Business Setup"}
               </h1>
               <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  onClick={() => router.push("/dashboard")}
-                  className="gap-2 h-8"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  Back to Dashboard
-                </Button>
+                {businessData && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => router.push("/dashboard")}
+                    className="gap-2 h-8"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    Back to Dashboard
+                  </Button>
+                )}
                 {businessData && !isEditing && (
                   <Button
                     variant="ghost"

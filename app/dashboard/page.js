@@ -42,10 +42,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { Query, ID } from "appwrite";
 import { toast } from "sonner";
-import { Pencil, Trash2, Plus } from "lucide-react";
-import { INDIAN_STATES, PRODUCT_TYPES, PRODUCT_UNITS } from "@/app/contants";
+import { Pencil, Trash2, Plus, AlertCircle } from "lucide-react";
+import {
+  INDIAN_STATES,
+  PRODUCT_TYPES,
+  PRODUCT_UNITS,
+  PLAN_LIMITS,
+} from "../contants";
 import { Textarea } from "@/components/ui/textarea";
 
 export default function DashboardPage() {
@@ -79,9 +86,12 @@ export default function DashboardPage() {
     productType: "",
   });
 
+  const [invoiceFilter, setInvoiceFilter] = useState("all");
+  const [customerFilter, setCustomerFilter] = useState("");
+  const [productFilter, setProductFilter] = useState("");
+
   const [deleteDialog, setDeleteDialog] = useState(false);
   const [deleteItem, setDeleteItem] = useState(null);
-
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -129,6 +139,42 @@ export default function DashboardPage() {
     }
   };
 
+  const filteredInvoices = invoices.filter((invoice) => {
+    if (invoiceFilter === "all") return true;
+    if (invoiceFilter === "recent") {
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      return new Date(invoice.$createdAt) >= thirtyDaysAgo;
+    }
+    return true;
+  });
+
+  const filteredCustomers = customers.filter((customer) =>
+    customerFilter === ""
+      ? true
+      : customer.name.toLowerCase().includes(customerFilter.toLowerCase()) ||
+        customer.gstin?.toLowerCase().includes(customerFilter.toLowerCase()) ||
+        customer.state.toLowerCase().includes(customerFilter.toLowerCase()),
+  );
+
+  const filteredProducts = products.filter((product) =>
+    productFilter === ""
+      ? true
+      : product.name.toLowerCase().includes(productFilter.toLowerCase()) ||
+        product.hsn?.toLowerCase().includes(productFilter.toLowerCase()) ||
+        product.productType
+          ?.toLowerCase()
+          .includes(productFilter.toLowerCase()),
+  );
+
+  // Calculate plan limits and availability
+  const isPro = userDoc?.isPro || false;
+  const limits = isPro ? PLAN_LIMITS.PRO : PLAN_LIMITS.FREE;
+
+  const canAddCustomer = customers.length < limits.customers;
+  const canAddProduct = products.length < limits.products;
+  const canCreateInvoice = invoices.length < limits.invoices;
+
   const handleSave = async (type) => {
     const isCustomer = type === "customer";
     const form = isCustomer ? customerForm : productForm;
@@ -136,6 +182,32 @@ export default function DashboardPage() {
     const collection = isCustomer
       ? COLLECTIONS.CUSTOMERS
       : COLLECTIONS.PRODUCTS;
+
+    // Check limits only when creating new items (not editing)
+    if (!editing) {
+      if (isCustomer && !canAddCustomer) {
+        toast.error(
+          `${isPro ? "Pro" : "Free"} plan limit: ${limits.customers} customers`,
+          {
+            description: isPro
+              ? "You've reached your plan limit"
+              : "Upgrade to Pro for up to 100 customers",
+          },
+        );
+        return;
+      }
+      if (!isCustomer && !canAddProduct) {
+        toast.error(
+          `${isPro ? "Pro" : "Free"} plan limit: ${limits.products} products`,
+          {
+            description: isPro
+              ? "You've reached your plan limit"
+              : "Upgrade to Pro for up to 200 products",
+          },
+        );
+        return;
+      }
+    }
 
     if (isCustomer) {
       if (!form.name.trim() || !form.state.trim()) {
@@ -205,11 +277,25 @@ export default function DashboardPage() {
       if (isCustomer) {
         setCustomerDialog(false);
         setEditingCustomer(null);
-        setCustomerForm({ name: "", gstin: "", state: "" });
+        setCustomerForm({
+          name: "",
+          gstin: "",
+          state: "",
+          pan: "",
+          phone: "",
+          address: "",
+        });
       } else {
         setProductDialog(false);
         setEditingProduct(null);
-        setProductForm({ name: "", hsn: "", price: "", gstRate: "" });
+        setProductForm({
+          name: "",
+          hsn: "",
+          price: "",
+          gstRate: "",
+          unit: "",
+          productType: "",
+        });
       }
 
       loadAllData();
@@ -246,6 +332,17 @@ export default function DashboardPage() {
   };
 
   const handleCreateInvoice = () => {
+    if (!canCreateInvoice) {
+      toast.error(
+        `${isPro ? "Pro" : "Free"} plan limit: ${limits.invoices} invoices per month`,
+        {
+          description: isPro
+            ? "You've reached your plan limit"
+            : "Upgrade to Pro for up to 50 invoices per month",
+        },
+      );
+      return;
+    }
     if (customers.length === 0) {
       toast.error("Please add at least one customer first");
       return;
@@ -288,6 +385,7 @@ export default function DashboardPage() {
     const editing = isCustomer ? editingCustomer : editingProduct;
     const form = isCustomer ? customerForm : productForm;
     const setForm = isCustomer ? setCustomerForm : setProductForm;
+    const canAdd = isCustomer ? canAddCustomer : canAddProduct;
 
     return (
       <Dialog
@@ -298,7 +396,7 @@ export default function DashboardPage() {
         }}
       >
         <DialogTrigger asChild>
-          <Button size="sm">
+          <Button size="sm" disabled={!canAdd && !editing}>
             <Plus className="w-4 h-4" />
             Add {isCustomer ? "Customer" : "Product"}
           </Button>
@@ -486,6 +584,24 @@ export default function DashboardPage() {
     </div>
   );
 
+  const LimitAlert = ({ type, current, limit }) => (
+    <Alert className="mb-4">
+      <AlertCircle className="h-4 w-4" />
+      <AlertDescription>
+        You've reached the {type} limit ({current}/{limit}) for the{" "}
+        {isPro ? "Pro" : "Free"} plan.{" "}
+        {!isPro && (
+          <>
+            <a href="/#pricing" className="underline font-medium">
+              Upgrade to Pro
+            </a>{" "}
+            to add more.
+          </>
+        )}
+      </AlertDescription>
+    </Alert>
+  );
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -514,14 +630,31 @@ export default function DashboardPage() {
                   Welcome, {userDoc?.businessName || user?.name}
                 </h2>
                 <p className="text-[13px] text-muted-foreground">
-                  GSTIN: {userDoc?.gstin}
+                  GSTIN: {userDoc?.gstin}{" "}
+                  {isPro && (
+                    <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary">
+                      Pro Plan
+                    </span>
+                  )}
                 </p>
               </div>
-              <Button onClick={handleCreateInvoice} className="h-9 px-4">
+              <Button
+                onClick={handleCreateInvoice}
+                className="h-9 px-4"
+                disabled={!canCreateInvoice}
+              >
                 <Plus className="w-4 h-4" />
                 Create Invoice
               </Button>
             </div>
+
+            {!canCreateInvoice && (
+              <LimitAlert
+                type="invoice"
+                current={invoices.length}
+                limit={limits.invoices}
+              />
+            )}
 
             {!hasData ? (
               <div className="bg-card rounded-lg p-12 text-center">
@@ -537,21 +670,45 @@ export default function DashboardPage() {
               <Tabs defaultValue="invoices" className="w-full">
                 <TabsList>
                   <TabsTrigger value="invoices">
-                    Invoices ({invoices.length})
+                    Invoices ({invoices.length}/{limits.invoices})
                   </TabsTrigger>
                   <TabsTrigger value="customers">
-                    Customers ({customers.length})
+                    Customers ({customers.length}/{limits.customers})
                   </TabsTrigger>
                   <TabsTrigger value="products">
-                    Products ({products.length})
+                    Products ({products.length}/{limits.products})
                   </TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="invoices" className="mt-4">
-                  {invoices.length === 0 ? (
-                    <EmptyState message="No invoices yet" />
+                  <div className="flex flex-col sm:flex-row gap-3 mb-4">
+                    <Select
+                      value={invoiceFilter}
+                      onValueChange={setInvoiceFilter}
+                    >
+                      <SelectTrigger className="w-full sm:w-50">
+                        <SelectValue placeholder="Filter invoices" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Invoices</SelectItem>
+                        <SelectItem value="recent">Last 30 Days</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <div className="text-sm text-muted-foreground flex items-center">
+                      Showing {filteredInvoices.length} of {invoices.length}
+                    </div>
+                  </div>
+
+                  {filteredInvoices.length === 0 ? (
+                    <EmptyState
+                      message={
+                        invoiceFilter === "all"
+                          ? "No invoices yet"
+                          : "No invoices match the selected filter"
+                      }
+                    />
                   ) : (
-                    <div className="bg-card rounded-lg">
+                    <div className="bg-card rounded-lg overflow-x-auto">
                       <Table>
                         <TableHeader>
                           <TableRow>
@@ -559,14 +716,13 @@ export default function DashboardPage() {
                             <TableHead>Customer</TableHead>
                             <TableHead>Date</TableHead>
                             <TableHead className="text-right">Amount</TableHead>
-                            <TableHead>Status</TableHead>
                             <TableHead className="text-right">
                               Actions
                             </TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {invoices.map((invoice) => (
+                          {filteredInvoices.map((invoice) => (
                             <TableRow key={invoice.$id}>
                               <TableCell className="font-medium">
                                 {invoice.invoiceNumber}
@@ -579,11 +735,6 @@ export default function DashboardPage() {
                               </TableCell>
                               <TableCell className="text-right">
                                 ₹{invoice.totalAmount.toFixed(2)}
-                              </TableCell>
-                              <TableCell>
-                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-100 text-green-800">
-                                  {invoice.status || "Paid"}
-                                </span>
                               </TableCell>
                               <TableCell className="text-right">
                                 <Button
@@ -607,14 +758,39 @@ export default function DashboardPage() {
                 </TabsContent>
 
                 <TabsContent value="customers" className="mt-4">
-                  <div className="flex justify-end mb-4">
-                    {renderFormDialog("customer")}
+                  {!canAddCustomer && !editingCustomer && (
+                    <LimitAlert
+                      type="customer"
+                      current={customers.length}
+                      limit={limits.customers}
+                    />
+                  )}
+
+                  <div className="flex flex-col sm:flex-row gap-3 mb-4">
+                    <Input
+                      placeholder="Search by name, GSTIN, or state..."
+                      value={customerFilter}
+                      onChange={(e) => setCustomerFilter(e.target.value)}
+                      className="w-full sm:max-w-xs"
+                    />
+                    <div className="flex items-center gap-3 sm:ml-auto">
+                      <div className="text-sm text-muted-foreground">
+                        {filteredCustomers.length} of {customers.length}
+                      </div>
+                      {renderFormDialog("customer")}
+                    </div>
                   </div>
 
-                  {customers.length === 0 ? (
-                    <EmptyState message="No customers yet. Add your first customer above." />
+                  {filteredCustomers.length === 0 ? (
+                    <EmptyState
+                      message={
+                        customerFilter
+                          ? "No customers match your search"
+                          : "No customers yet. Add your first customer above."
+                      }
+                    />
                   ) : (
-                    <div className="bg-card rounded-lg">
+                    <div className="bg-card rounded-lg overflow-x-auto">
                       <Table>
                         <TableHeader>
                           <TableRow>
@@ -630,7 +806,7 @@ export default function DashboardPage() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {customers.map((customer) => (
+                          {filteredCustomers.map((customer) => (
                             <TableRow key={customer.$id}>
                               <TableCell className="font-medium">
                                 {customer.name}
@@ -684,14 +860,39 @@ export default function DashboardPage() {
                 </TabsContent>
 
                 <TabsContent value="products" className="mt-4">
-                  <div className="flex justify-end mb-4">
-                    {renderFormDialog("product")}
+                  {!canAddProduct && !editingProduct && (
+                    <LimitAlert
+                      type="product"
+                      current={products.length}
+                      limit={limits.products}
+                    />
+                  )}
+
+                  <div className="flex flex-col sm:flex-row gap-3 mb-4">
+                    <Input
+                      placeholder="Search by name, HSN, or type..."
+                      value={productFilter}
+                      onChange={(e) => setProductFilter(e.target.value)}
+                      className="w-full sm:max-w-xs"
+                    />
+                    <div className="flex items-center gap-3 sm:ml-auto">
+                      <div className="text-sm text-muted-foreground">
+                        {filteredProducts.length} of {products.length}
+                      </div>
+                      {renderFormDialog("product")}
+                    </div>
                   </div>
 
-                  {products.length === 0 ? (
-                    <EmptyState message="No products yet. Add your first product above." />
+                  {filteredProducts.length === 0 ? (
+                    <EmptyState
+                      message={
+                        productFilter
+                          ? "No products match your search"
+                          : "No products yet. Add your first product above."
+                      }
+                    />
                   ) : (
-                    <div className="bg-card rounded-lg">
+                    <div className="bg-card rounded-lg overflow-x-auto">
                       <Table>
                         <TableHeader>
                           <TableRow>
@@ -707,7 +908,7 @@ export default function DashboardPage() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {products.map((product) => (
+                          {filteredProducts.map((product) => (
                             <TableRow key={product.$id}>
                               <TableCell className="font-medium">
                                 {product.name}

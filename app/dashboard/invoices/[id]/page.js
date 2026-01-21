@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/select";
 import { Query } from "appwrite";
 import { toast } from "sonner";
-import { Download, ArrowLeft, Printer, Share2 } from "lucide-react";
+import { Download, ArrowLeft } from "lucide-react";
 import { PRODUCT_UNITS, GST_STATE_CODES } from "@/app/contants";
 
 export default function InvoiceViewPage() {
@@ -106,9 +106,17 @@ export default function InvoiceViewPage() {
   const handleDownloadPDF = async () => {
     if (downloading) return;
 
+    const isPro = !!userDoc?.isPro;
+
+    if (!isPro && invoice.pdfDownloaded) {
+      toast.error("Free users can download each invoice only once");
+      return;
+    }
+
     try {
       setDownloading(true);
       toast.info("Generating PDF...");
+
       const res = await fetch(
         `/api/invoice/pdf?id=${params.id}&type=${pdfType}`,
       );
@@ -128,6 +136,17 @@ export default function InvoiceViewPage() {
       a.remove();
 
       window.URL.revokeObjectURL(url);
+
+      if (!isPro) {
+        await databases.updateDocument(
+          DATABASE_ID,
+          COLLECTIONS.INVOICES,
+          params.id,
+          { pdfDownloaded: true },
+        );
+        setInvoice((prev) => ({ ...prev, pdfDownloaded: true }));
+      }
+
       toast.success("PDF downloaded successfully!");
     } catch (error) {
       console.error("Download error:", error);
@@ -135,33 +154,6 @@ export default function InvoiceViewPage() {
     } finally {
       setDownloading(false);
     }
-  };
-
-  const handleShare = async () => {
-    try {
-      const shareData = {
-        title: `Invoice ${invoice.invoiceNumber}`,
-        text: `Invoice for ${customer.name} - ₹${invoice.totalAmount.toFixed(2)}`,
-        url: window.location.href,
-      };
-
-      if (navigator.share && navigator.canShare(shareData)) {
-        await navigator.share(shareData);
-        toast.success("Shared successfully!");
-      } else {
-        await navigator.clipboard.writeText(window.location.href);
-        toast.success("Link copied to clipboard!");
-      }
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        console.error("Share error:", error);
-        toast.error("Failed to share");
-      }
-    }
-  };
-
-  const handlePrint = () => {
-    window.print();
   };
 
   if (loading) {
@@ -175,6 +167,8 @@ export default function InvoiceViewPage() {
   if (!user || !invoice || !customer || !userDoc) {
     return null;
   }
+
+  const isPro = !!userDoc.isPro;
 
   const cgst = invoice.gstAmount / 2;
   const sgst = invoice.gstAmount / 2;
@@ -198,48 +192,29 @@ export default function InvoiceViewPage() {
                 <ArrowLeft className="w-4 h-4" />
                 Back to Dashboard
               </Button>
+
               <div className="flex flex-wrap gap-2 w-full sm:w-auto sm:flex-nowrap">
-                <Select value={pdfType} onValueChange={setPdfType}>
-                  <SelectTrigger className="w-full xs:w-[140px] sm:w-40">
-                    <SelectValue placeholder="Select type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="original">Original</SelectItem>
-                    <SelectItem value="both">Original + Duplicate</SelectItem>
-                  </SelectContent>
-                </Select>
-                <div className="flex gap-2 w-full xs:w-auto">
-                  <Button
-                    variant="outline"
-                    onClick={handleShare}
-                    className="gap-2 flex-1 xs:flex-initial"
-                    size="default"
-                  >
-                    <Share2 className="w-4 h-4" />
-                    <span className="hidden sm:inline">Share</span>
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={handlePrint}
-                    className="gap-2 flex-1 xs:flex-initial"
-                    size="default"
-                  >
-                    <Printer className="w-4 h-4" />
-                    <span className="hidden sm:inline">Print</span>
-                  </Button>
-                  <Button
-                    onClick={handleDownloadPDF}
-                    className="gap-2 flex-1 xs:flex-initial"
-                    disabled={downloading}
-                    size="default"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span className="hidden sm:inline">
-                      {downloading ? "Generating..." : "Download"}
-                    </span>
-                    <span className="sm:hidden">PDF</span>
-                  </Button>
-                </div>
+                {isPro && (
+                  <Select value={pdfType} onValueChange={setPdfType}>
+                    <SelectTrigger className="w-full xs:w-[140px] sm:w-40">
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="original">Original</SelectItem>
+                      <SelectItem value="both">Original + Duplicate</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+
+                <Button
+                  onClick={handleDownloadPDF}
+                  className="gap-2 flex-1 xs:flex-initial"
+                  disabled={downloading || (!isPro && invoice.pdfDownloaded)}
+                  size="default"
+                >
+                  <Download className="w-4 h-4" />
+                  {downloading ? "Generating..." : "Download PDF"}
+                </Button>
               </div>
             </div>
 
@@ -493,7 +468,6 @@ export default function InvoiceViewPage() {
           background-color: transparent;
         }
 
-        /* Force all text colors */
         .invoice-container .text-black,
         .invoice-container h1,
         .invoice-container h3,
@@ -526,7 +500,6 @@ export default function InvoiceViewPage() {
           color: #6b7280 !important;
         }
 
-        /* Force background colors */
         .invoice-container {
           background-color: #ffffff !important;
         }
@@ -544,7 +517,6 @@ export default function InvoiceViewPage() {
           background-color: #f3f4f6 !important;
         }
 
-        /* Force border colors */
         .invoice-container .border-gray-200 {
           border-color: #e5e7eb !important;
         }
@@ -554,7 +526,6 @@ export default function InvoiceViewPage() {
           border-color: #d1d5db !important;
         }
 
-        /* Table specific */
         .invoice-container table {
           color: #000000 !important;
         }
@@ -568,7 +539,6 @@ export default function InvoiceViewPage() {
           background-color: #f9fafb !important;
         }
 
-        /* Override any CSS variable usage */
         .invoice-container,
         .invoice-container * {
           --tw-text-opacity: 1 !important;

@@ -45,7 +45,7 @@ export default function Page() {
         <HeroSection />
         <FeaturesSection />
         <HowItWorksSection />
-        <PricingSection />
+        <PricingSection user={user} />
         <FAQSection />
         <TryBillowSection />
       </main>

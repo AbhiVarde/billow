@@ -180,3 +180,16 @@ export const PRODUCT_UNITS = [
 ];
 
 export const PRODUCT_TYPES = ["Goods", "Services"];
+
+export const PLAN_LIMITS = {
+  FREE: {
+    invoices: 5,
+    customers: 5,
+    products: 10,
+  },
+  PRO: {
+    invoices: 50,
+    customers: 100,
+    products: 200,
+  },
+};

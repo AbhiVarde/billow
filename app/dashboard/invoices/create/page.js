@@ -24,15 +24,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Query, ID } from "appwrite";
 import { toast } from "sonner";
-import { Trash2 } from "lucide-react";
+import { Trash2, AlertCircle, ArrowLeft } from "lucide-react";
+import { GST_STATE_CODES, PLAN_LIMITS } from "@/app/contants";
 
 export default function CreateInvoicePage() {
   const [user, setUser] = useState(null);
   const [userDoc, setUserDoc] = useState(null);
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
+  const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const router = useRouter();
@@ -61,20 +64,40 @@ export default function CreateInvoicePage() {
         setUserDoc(userDocs.documents[0]);
       }
 
-      const [customersRes, productsRes] = await Promise.all([
+      const [customersRes, productsRes, invoicesRes] = await Promise.all([
         databases.listDocuments(DATABASE_ID, COLLECTIONS.CUSTOMERS, [
           Query.equal("userId", userData.$id),
         ]),
         databases.listDocuments(DATABASE_ID, COLLECTIONS.PRODUCTS, [
           Query.equal("userId", userData.$id),
         ]),
+        databases.listDocuments(DATABASE_ID, COLLECTIONS.INVOICES, [
+          Query.equal("userId", userData.$id),
+        ]),
       ]);
 
       setCustomers(customersRes.documents);
       setProducts(productsRes.documents);
+      setInvoices(invoicesRes.documents);
 
       if (customersRes.documents.length > 0) {
         setSelectedCustomerId(customersRes.documents[0].$id);
+      }
+
+      const isPro = userDocs.documents[0]?.isPro || false;
+      const limits = isPro ? PLAN_LIMITS.PRO : PLAN_LIMITS.FREE;
+
+      if (invoicesRes.documents.length >= limits.invoices) {
+        toast.error(
+          `${isPro ? "Pro" : "Free"} plan limit reached: ${limits.invoices} invoices`,
+          {
+            description: isPro
+              ? "You've reached your plan limit"
+              : "Upgrade to Pro for up to 50 invoices per month",
+          },
+        );
+        router.push("/dashboard");
+        return;
       }
     } catch (err) {
       console.error("User not authenticated");
@@ -178,6 +201,21 @@ export default function CreateInvoicePage() {
       return;
     }
 
+    const isPro = userDoc?.isPro || false;
+    const limits = isPro ? PLAN_LIMITS.PRO : PLAN_LIMITS.FREE;
+
+    if (invoices.length >= limits.invoices) {
+      toast.error(
+        `${isPro ? "Pro" : "Free"} plan limit: ${limits.invoices} invoices per month`,
+        {
+          description: isPro
+            ? "You've reached your plan limit"
+            : "Upgrade to Pro for up to 50 invoices per month",
+        },
+      );
+      return;
+    }
+
     setCreating(true);
     try {
       const { subtotal, gstAmount, total } = calculateTotals();
@@ -194,7 +232,6 @@ export default function CreateInvoicePage() {
           subtotal,
           gstAmount,
           totalAmount: total,
-          status: "Paid",
         },
       );
 
@@ -241,6 +278,10 @@ export default function CreateInvoicePage() {
   const { subtotal, gstAmount, total } = calculateTotals();
   const selectedCustomer = customers.find((c) => c.$id === selectedCustomerId);
 
+  const isPro = userDoc?.isPro || false;
+  const limits = isPro ? PLAN_LIMITS.PRO : PLAN_LIMITS.FREE;
+  const canCreateInvoice = invoices.length < limits.invoices;
+
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar user={user} />
@@ -248,13 +289,42 @@ export default function CreateInvoicePage() {
         <section className="py-8">
           <Container>
             <div className="mb-6">
-              <h1 className="text-[24px] font-medium tracking-tight">
-                Create GST Invoice
-              </h1>
-              <p className="text-[13px] text-muted-foreground">
-                Select customer and add products to generate invoice
+              <div className="flex items-center justify-between gap-4 mb-3">
+                <h1 className="text-[20px] sm:text-[24px] font-medium tracking-tight text-center ">
+                  Create GST Invoice
+                </h1>
+                <Button
+                  variant="ghost"
+                  onClick={() => router.push("/dashboard")}
+                  className="gap-2 shrink-0 -ml-2 sm:-ml-3 text-muted-foreground hover:text-foreground"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to Dashboard
+                </Button>
+              </div>
+              <p className="text-[13px] text-muted-foreground text-center sm:text-left">
+                Select customer and add products to generate invoice (
+                {invoices.length}/{limits.invoices} invoices used)
               </p>
             </div>
+
+            {!canCreateInvoice && (
+              <Alert className="mb-6">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  You've reached the invoice limit ({invoices.length}/
+                  {limits.invoices}) for the {isPro ? "Pro" : "Free"} plan.{" "}
+                  {!isPro && (
+                    <>
+                      <a href="/#pricing" className="underline font-medium">
+                        Upgrade to Pro
+                      </a>{" "}
+                      to create up to 50 invoices per month.
+                    </>
+                  )}
+                </AlertDescription>
+              </Alert>
+            )}
 
             <div className="grid gap-6 lg:grid-cols-3">
               <div className="lg:col-span-2 space-y-6">
@@ -280,14 +350,44 @@ export default function CreateInvoicePage() {
                   </div>
 
                   {selectedCustomer && (
-                    <div className="p-3 bg-muted/50 rounded-md text-sm">
-                      <p className="font-medium">{selectedCustomer.name}</p>
-                      <p className="text-muted-foreground">
-                        GSTIN: {selectedCustomer.gstin || "Unregistered"}
+                    <div className="p-4 rounded-md bg-muted/50 text-sm space-y-1">
+                      <p className="font-medium text-foreground">
+                        {selectedCustomer.name}
                       </p>
-                      <p className="text-muted-foreground">
-                        State: {selectedCustomer.state}
+
+                      <p className="text-muted-foreground leading-relaxed">
+                        {selectedCustomer.address}
                       </p>
+
+                      <div className="pt-2 space-y-0.5">
+                        <p className="text-muted-foreground">
+                          <span className="font-medium text-foreground">
+                            GSTIN:
+                          </span>{" "}
+                          {selectedCustomer.gstin || "Unregistered"}
+                        </p>
+
+                        <p className="text-muted-foreground">
+                          <span className="font-medium text-foreground">
+                            PAN:
+                          </span>{" "}
+                          {selectedCustomer.pan || "N/A"}
+                        </p>
+
+                        <p className="text-muted-foreground">
+                          <span className="font-medium text-foreground">
+                            State:
+                          </span>{" "}
+                          {selectedCustomer.state || "N/A"}
+                        </p>
+
+                        <p className="text-muted-foreground">
+                          <span className="font-medium text-foreground">
+                            Code:
+                          </span>{" "}
+                          {GST_STATE_CODES[selectedCustomer.state] || "N/A"}
+                        </p>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -416,7 +516,11 @@ export default function CreateInvoicePage() {
                   <div className="pt-4 space-y-3">
                     <Button
                       onClick={handleCreateInvoice}
-                      disabled={creating || invoiceItems.length === 0}
+                      disabled={
+                        creating ||
+                        invoiceItems.length === 0 ||
+                        !canCreateInvoice
+                      }
                       className="w-full"
                     >
                       {creating ? "Creating..." : "Create Invoice"}

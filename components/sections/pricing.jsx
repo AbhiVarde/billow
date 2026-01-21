@@ -1,8 +1,36 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { account, databases, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite";
+import { Query } from "appwrite";
 import { Container } from "@/components/container";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function PricingSection() {
+  const [isPro, setIsPro] = useState(false);
+
+  useEffect(() => {
+    const fetchProStatus = async () => {
+      try {
+        const user = await account.get();
+        const userDocs = await databases.listDocuments(
+          DATABASE_ID,
+          COLLECTIONS.USERS,
+          [Query.equal("userId", user.$id)],
+        );
+
+        if (userDocs.documents.length > 0) {
+          setIsPro(!!userDocs.documents[0].isPro);
+        }
+      } catch (err) {
+        setIsPro(false);
+      }
+    };
+
+    fetchProStatus();
+  }, []);
+
   return (
     <section id="pricing" className="w-full bg-background">
       <Container>
@@ -49,7 +77,7 @@ export function PricingSection() {
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Print invoices only</span>
+                  <span>1-time PDF download per invoice</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 mt-0.5 text-foreground" />
@@ -90,7 +118,7 @@ export function PricingSection() {
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Share & download invoices</span>
+                  <span>Unlimited PDF downloads</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 mt-0.5 text-foreground" />
@@ -98,18 +126,28 @@ export function PricingSection() {
                 </li>
               </ul>
 
-              <Button
-                asChild
-                className="h-8 px-5 rounded-full text-[13px] bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer text-center"
-              >
-                <a
-                  href="https://mail.google.com/mail/?view=cm&fs=1&to=teambillow@gmail.com&su=Upgrade to Billow Pro&body=My registered email is _____"
-                  target="_blank"
-                  rel="noopener noreferrer"
+              {isPro ? (
+                <Button
+                  variant="default"
+                  className="h-8 px-5 rounded-full text-[13px] bg-primary hover:bg-primary disabled:bg-primary disabled:opacity-100 disabled:cursor-not-allowed"
+                  disabled
                 >
-                  Upgrade to Pro
-                </a>
-              </Button>
+                  Activated
+                </Button>
+              ) : (
+                <Button
+                  asChild
+                  className="h-8 px-5 rounded-full text-[13px] bg-primary text-primary-foreground hover:bg-primary/90"
+                >
+                  <a
+                    href="https://mail.google.com/mail/?view=cm&fs=1&to=teambillow@gmail.com&su=Upgrade to Billow Pro&body=My registered email is _____"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Upgrade to Pro
+                  </a>
+                </Button>
+              )}
             </div>
           </div>
         </div>
