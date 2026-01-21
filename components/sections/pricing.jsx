@@ -102,7 +102,11 @@ export function PricingSection() {
                 asChild
                 className="h-8 px-5 rounded-full text-[13px] bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer text-center"
               >
-                <a href="mailto:teambillow@gmail.com?subject=Upgrade to Billow Pro&body=My registered email is _____">
+                <a
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=teambillow@gmail.com&su=Upgrade to Billow Pro&body=My registered email is _____"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Upgrade to Pro
                 </a>
               </Button>
