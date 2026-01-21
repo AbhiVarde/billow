@@ -55,7 +55,8 @@ export default function SetupPage() {
       setUser(userData);
       await loadBusinessData(userData.$id);
     } catch (err) {
-      console.error("Error loading user:", err);
+      console.error("User not authenticated");
+      router.replace("/");
     } finally {
       setLoading(false);
     }
@@ -119,7 +120,7 @@ export default function SetupPage() {
         businessType: formData.businessType,
         pan: formData.pan.trim(),
         address: formData.address.trim(),
-        phone: formData.phone.trim() || null, // ← stored as string or null
+        phone: formData.phone.trim() || null,
         bankName: formData.bankName.trim(),
         bankIfsc: formData.bankIfsc.trim(),
         bankAccountNo: formData.bankAccountNo.trim(),
@@ -165,6 +166,10 @@ export default function SetupPage() {
         <p className="text-[14px] text-muted-foreground">Loading...</p>
       </div>
     );
+  }
+
+  if (!user) {
+    return null;
   }
 
   return (

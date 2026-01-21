@@ -123,6 +123,7 @@ export default function DashboardPage() {
       setInvoices(invoicesRes.documents);
     } catch (err) {
       console.error("Error loading data:", err);
+      router.replace("/");
     } finally {
       setLoading(false);
     }
@@ -491,6 +492,10 @@ export default function DashboardPage() {
         <p className="text-[14px] text-muted-foreground">Loading...</p>
       </div>
     );
+  }
+
+  if (!user) {
+    return null;
   }
 
   const hasData =

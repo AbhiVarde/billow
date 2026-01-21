@@ -77,9 +77,8 @@ export default function CreateInvoicePage() {
         setSelectedCustomerId(customersRes.documents[0].$id);
       }
     } catch (err) {
-      console.error("Error loading data:", err);
-      toast.error("Failed to load data");
-      router.push("/dashboard");
+      console.error("User not authenticated");
+      router.replace("/");
     } finally {
       setLoading(false);
     }
@@ -233,6 +232,10 @@ export default function CreateInvoicePage() {
         <p className="text-[14px] text-muted-foreground">Loading...</p>
       </div>
     );
+  }
+
+  if (!user) {
+    return null;
   }
 
   const { subtotal, gstAmount, total } = calculateTotals();

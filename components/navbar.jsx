@@ -23,7 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function Navbar({ user = null }) {
+export function Navbar({ user = null, setUser }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
@@ -31,6 +31,7 @@ export function Navbar({ user = null }) {
   const handleLogout = async () => {
     try {
       await account.deleteSession("current");
+      setUser(null);
       toast.success("Logged out successfully");
       router.push("/");
     } catch {
@@ -117,6 +118,13 @@ export function Navbar({ user = null }) {
               className="text-[15px] hover:opacity-70 transition-opacity"
             >
               How it works
+            </Link>
+            <Link
+              href="#pricing"
+              onClick={(e) => scrollToSection(e, "pricing")}
+              className="text-[15px] hover:opacity-70 transition-opacity"
+            >
+              Pricing
             </Link>
             <Link
               href="#faqs"
@@ -219,6 +227,13 @@ export function Navbar({ user = null }) {
                 className="text-[16px] hover:opacity-70"
               >
                 How it works
+              </Link>
+              <Link
+                href="#pricing"
+                onClick={(e) => scrollToSection(e, "pricing")}
+                className="text-[16px] hover:opacity-70"
+              >
+                Pricing
               </Link>
               <Link
                 href="#faqs"

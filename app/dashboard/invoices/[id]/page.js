@@ -97,7 +97,6 @@ export default function InvoiceViewPage() {
       setInvoiceItems(itemsWithProducts);
     } catch (err) {
       console.error("Error loading invoice:", err);
-      toast.error("Failed to load invoice");
       router.push("/dashboard");
     } finally {
       setLoading(false);
@@ -173,7 +172,7 @@ export default function InvoiceViewPage() {
     );
   }
 
-  if (!invoice || !customer || !userDoc) {
+  if (!user || !invoice || !customer || !userDoc) {
     return null;
   }
 
