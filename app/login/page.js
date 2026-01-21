@@ -37,7 +37,8 @@ export default function LoginPage() {
       } else {
         router.push("/dashboard");
       }
-    } catch {
+    } catch (error) {
+      console.log("User not authenticated");
       setChecking(false);
     }
   };
@@ -45,7 +46,7 @@ export default function LoginPage() {
   const handleGoogleLogin = async () => {
     setLoading(true);
     try {
-      account.createOAuth2Session(
+      await account.createOAuth2Session(
         "google",
         `${window.location.origin}/login`,
         `${window.location.origin}/login`,
@@ -53,7 +54,7 @@ export default function LoginPage() {
     } catch (err) {
       console.error("Google login error:", err);
       toast.error("Login failed", {
-        description: err.message || "Please try again",
+        description: err?.message || "Please try again",
       });
       setLoading(false);
     }

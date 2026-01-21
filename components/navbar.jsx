@@ -5,7 +5,14 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { Equal, X, LogOut, User, ChevronDown } from "lucide-react";
+import {
+  Equal,
+  X,
+  LogOut,
+  User,
+  ChevronDown,
+  LayoutDashboard,
+} from "lucide-react";
 import { Container } from "@/components/container";
 import { account } from "@/lib/appwrite";
 import { toast } from "sonner";
@@ -13,7 +20,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -61,6 +67,12 @@ export function Navbar({ user = null }) {
     setIsMenuOpen(false);
   };
 
+  const handleLogoClick = (e) => {
+    e.preventDefault();
+    router.push("/");
+    setIsMenuOpen(false);
+  };
+
   useEffect(() => {
     if (pathname !== "/") return;
 
@@ -77,60 +89,17 @@ export function Navbar({ user = null }) {
     return () => clearTimeout(t);
   }, [pathname]);
 
-  if (user) {
-    return (
-      <header className="fixed top-0 left-0 z-50 w-full bg-background">
-        <Container>
-          <div className="flex h-14 items-center justify-between">
-            <h1 className="text-[17px] font-medium tracking-tight">Billow</h1>
-
-            <div className="flex items-center gap-3">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    className="flex items-center gap-1 cursor-pointer transition hover:opacity-80
-               [&[data-state=open]_svg]:rotate-180"
-                  >
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground">
-                      {getInitials(user)}
-                    </div>
-
-                    <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200" />
-                  </button>
-                </DropdownMenuTrigger>
-
-                <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuItem
-                    onClick={() => router.push("/setup")}
-                    className="cursor-pointer"
-                  >
-                    <User className="mr-2 h-4 w-4" />
-                    <span className="text-[13px]">Business Profile</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={handleLogout}
-                    className="cursor-pointer text-destructive focus:text-destructive"
-                  >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span className="text-[13px]">Logout</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <ThemeToggle />
-            </div>
-          </div>
-        </Container>
-      </header>
-    );
-  }
+  const isDashboardPage = pathname === "/dashboard";
 
   return (
     <header className="fixed top-0 left-0 z-50 w-full bg-background">
       <Container>
         <div className="flex h-14 items-center justify-between">
-          <Link href="/" className="text-[17px] font-medium tracking-tight">
+          <Link
+            href="/"
+            onClick={handleLogoClick}
+            className="text-[17px] font-medium tracking-tight hover:opacity-80 transition-opacity"
+          >
             Billow
           </Link>
 
@@ -138,37 +107,85 @@ export function Navbar({ user = null }) {
             <Link
               href="#features"
               onClick={(e) => scrollToSection(e, "features")}
-              className="text-[15px] hover:opacity-70"
+              className="text-[15px] hover:opacity-70 transition-opacity"
             >
               Features
             </Link>
             <Link
               href="#how-it-works"
               onClick={(e) => scrollToSection(e, "how-it-works")}
-              className="text-[15px] hover:opacity-70"
+              className="text-[15px] hover:opacity-70 transition-opacity"
             >
               How it works
             </Link>
             <Link
               href="#faqs"
               onClick={(e) => scrollToSection(e, "faqs")}
-              className="text-[15px] hover:opacity-70"
+              className="text-[15px] hover:opacity-70 transition-opacity"
             >
               FAQs
             </Link>
           </nav>
 
           <div className="flex items-center gap-3">
-            <Button
-              onClick={() => router.push("/login")}
-              className="h-7 rounded-full bg-primary px-3 text-[13px] font-normal text-primary-foreground hover:bg-primary/90"
-            >
-              Login
-            </Button>
+            {user ? (
+              <>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      className="flex items-center gap-1 cursor-pointer transition hover:opacity-80
+                        [&[data-state=open]_svg]:rotate-180"
+                    >
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground">
+                        {getInitials(user)}
+                      </div>
+                      <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200" />
+                    </button>
+                  </DropdownMenuTrigger>
 
-            <div className="hidden md:block">
-              <ThemeToggle />
-            </div>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuItem
+                      onClick={() => router.push("/setup")}
+                      className="cursor-pointer"
+                    >
+                      <User className="mr-2 h-4 w-4" />
+                      <span className="text-[13px]">Business Profile</span>
+                    </DropdownMenuItem>
+                    {!isDashboardPage && (
+                      <DropdownMenuItem
+                        onClick={() => router.push("/dashboard")}
+                        className="cursor-pointer"
+                      >
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                        <span className="text-[13px]">Dashboard</span>
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem
+                      onClick={handleLogout}
+                      className="cursor-pointer text-destructive focus:text-destructive"
+                    >
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span className="text-[13px]">Logout</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <div className="hidden md:block">
+                  <ThemeToggle />
+                </div>
+              </>
+            ) : (
+              <>
+                <Button
+                  onClick={() => router.push("/login")}
+                  className="h-7 rounded-full bg-primary px-3 text-[13px] font-normal text-primary-foreground hover:bg-primary/90"
+                >
+                  Login
+                </Button>
+                <div className="hidden md:block">
+                  <ThemeToggle />
+                </div>
+              </>
+            )}
 
             <button
               onClick={() => setIsMenuOpen((v) => !v)}
@@ -176,9 +193,9 @@ export function Navbar({ user = null }) {
               aria-label="Toggle menu"
             >
               {isMenuOpen ? (
-                <X className="h-6 w-6" />
+                <X className="h-5 w-5" />
               ) : (
-                <Equal className="h-6 w-6" />
+                <Equal className="h-5 w-5" />
               )}
             </button>
           </div>

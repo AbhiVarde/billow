@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { account, databases, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite";
-import { Query } from "appwrite";
+import { account } from "@/lib/appwrite";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { HeroSection } from "@/components/sections/hero";
@@ -13,37 +11,25 @@ import { FAQSection } from "@/components/sections/faqs";
 import { TryBillowSection } from "@/components/sections/cta";
 
 export default function Page() {
-  const [checking, setChecking] = useState(true);
-  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
-    checkAuthAndSetup();
+    checkAuth();
   }, []);
 
-  const checkAuthAndSetup = async () => {
+  const checkAuth = async () => {
     try {
       const userData = await account.get();
-
-      const userDocs = await databases.listDocuments(
-        DATABASE_ID,
-        COLLECTIONS.USERS,
-        [Query.equal("userId", userData.$id)],
-      );
-
-      if (
-        userDocs.documents.length === 0 ||
-        !userDocs.documents[0].isBusinessSetupComplete
-      ) {
-        router.push("/setup");
-      } else {
-        router.push("/dashboard");
-      }
-    } catch {
-      setChecking(false);
+      setUser(userData);
+    } catch (error) {
+      console.log("User not authenticated");
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (checking) {
+  if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <p className="text-[14px] text-muted-foreground">Loading...</p>
@@ -53,7 +39,7 @@ export default function Page() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar />
+      <Navbar user={user} />
       <main className="flex-1 pt-14">
         <HeroSection />
         <FeaturesSection />
