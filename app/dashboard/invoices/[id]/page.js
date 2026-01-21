@@ -17,7 +17,7 @@ import {
 import { Query } from "appwrite";
 import { toast } from "sonner";
 import { Download, ArrowLeft } from "lucide-react";
-import { PRODUCT_UNITS, GST_STATE_CODES } from "@/app/contants";
+import { PRODUCT_UNITS, GST_STATE_CODES, numberToWords } from "@/app/contants";
 
 export default function InvoiceViewPage() {
   const [user, setUser] = useState(null);
@@ -230,6 +230,7 @@ export default function InvoiceViewPage() {
                     </h1>
                     <p className="text-sm text-gray-600 mt-1">
                       GST Invoice under GST Act
+                      {pdfType === "original" ? " (ORIGINAL)" : ""}
                     </p>
                   </div>
                   <div className="text-left sm:text-right">
@@ -340,7 +341,7 @@ export default function InvoiceViewPage() {
                         key={index}
                         className="border-b border-gray-200 hover:bg-gray-50"
                       >
-                        <td className="py-3 px-2 text-gray-900">
+                        <td className="py-3 px-2 text-gray-900 wrap-break-word">
                           {item.productName}
                         </td>
                         <td className="text-center py-3 px-2 text-gray-700">
@@ -408,11 +409,7 @@ export default function InvoiceViewPage() {
                     <p>
                       Amount in words:{" "}
                       <span className="font-semibold text-black not-italic">
-                        Rupees{" "}
-                        {Math.floor(invoice.totalAmount || 0).toLocaleString(
-                          "en-IN",
-                        )}{" "}
-                        Only
+                        Rupees {numberToWords(invoice.totalAmount || 0)} Only
                       </span>
                     </p>
                   </div>
@@ -447,6 +444,19 @@ export default function InvoiceViewPage() {
                       signature.
                     </p>
                   </div>
+                </div>
+              </div>
+
+              <div className="border-t border-gray-300 px-4 sm:px-8 py-6 flex flex-col sm:flex-row justify-between gap-8">
+                <div className="text-center min-w-50">
+                  <div className="h-16"></div>
+                  <p className="text-xs text-gray-500 mt-2">Prepared By</p>
+                </div>
+                <div className="text-center min-w-50">
+                  <div className="h-16"></div>
+                  <p className="text-xs text-gray-500 mt-2">
+                    Authorized Signatory
+                  </p>
                 </div>
               </div>
             </div>
@@ -543,6 +553,13 @@ export default function InvoiceViewPage() {
         .invoice-container * {
           --tw-text-opacity: 1 !important;
           --tw-bg-opacity: 1 !important;
+        }
+
+        .invoice-container td.break-words,
+        .invoice-container .break-words {
+          word-wrap: break-word !important;
+          word-break: break-word !important;
+          overflow-wrap: break-word !important;
         }
 
         @media print {

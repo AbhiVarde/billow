@@ -119,13 +119,13 @@ export function Navbar({ user = null, setUser }) {
             >
               How it works
             </Link>
-            <Link
+            {/* <Link
               href="#pricing"
               onClick={(e) => scrollToSection(e, "pricing")}
               className="text-[15px] hover:opacity-70 transition-opacity"
             >
               Pricing
-            </Link>
+            </Link> */}
             <Link
               href="#faqs"
               onClick={(e) => scrollToSection(e, "faqs")}
@@ -197,7 +197,7 @@ export function Navbar({ user = null, setUser }) {
 
             <button
               onClick={() => setIsMenuOpen((v) => !v)}
-              className="md:hidden"
+              className="md:hidden cursor-pointer"
               aria-label="Toggle menu"
             >
               {isMenuOpen ? (
@@ -228,13 +228,13 @@ export function Navbar({ user = null, setUser }) {
               >
                 How it works
               </Link>
-              <Link
+              {/* <Link
                 href="#pricing"
                 onClick={(e) => scrollToSection(e, "pricing")}
                 className="text-[16px] hover:opacity-70"
               >
                 Pricing
-              </Link>
+              </Link> */}
               <Link
                 href="#faqs"
                 onClick={(e) => scrollToSection(e, "faqs")}

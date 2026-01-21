@@ -7,7 +7,7 @@ import { Footer } from "@/components/footer";
 import { HeroSection } from "@/components/sections/hero";
 import { FeaturesSection } from "@/components/sections/features";
 import { HowItWorksSection } from "@/components/sections/howItWorks";
-import { PricingSection } from "@/components/sections/pricing";
+// import { PricingSection } from "@/components/sections/pricing";
 import { FAQSection } from "@/components/sections/faqs";
 import { TryBillowSection } from "@/components/sections/cta";
 
@@ -45,7 +45,7 @@ export default function Page() {
         <HeroSection />
         <FeaturesSection />
         <HowItWorksSection />
-        <PricingSection user={user} />
+        {/* <PricingSection /> */}
         <FAQSection />
         <TryBillowSection />
       </main>

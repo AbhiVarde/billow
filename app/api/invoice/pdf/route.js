@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import puppeteer from "puppeteer";
 import { Client, Databases, Query } from "node-appwrite";
+import { GST_STATE_CODES, PRODUCT_UNITS, numberToWords } from "@/app/contants";
 
 const client = new Client()
   .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT)
@@ -9,56 +10,6 @@ const client = new Client()
 
 const databases = new Databases(client);
 const DATABASE_ID = process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID;
-
-const GST_STATE_CODES = {
-  "Andhra Pradesh": "37",
-  "Arunachal Pradesh": "12",
-  Assam: "18",
-  Bihar: "10",
-  Chhattisgarh: "22",
-  Goa: "30",
-  Gujarat: "24",
-  Haryana: "06",
-  "Himachal Pradesh": "02",
-  Jharkhand: "20",
-  Karnataka: "29",
-  Kerala: "32",
-  "Madhya Pradesh": "23",
-  Maharashtra: "27",
-  Manipur: "14",
-  Meghalaya: "17",
-  Mizoram: "15",
-  Nagaland: "13",
-  Odisha: "21",
-  Punjab: "03",
-  Rajasthan: "08",
-  Sikkim: "11",
-  "Tamil Nadu": "33",
-  Telangana: "36",
-  Tripura: "16",
-  "Uttar Pradesh": "09",
-  Uttarakhand: "05",
-  "West Bengal": "19",
-  Delhi: "07",
-  "Jammu and Kashmir": "01",
-  Ladakh: "38",
-  Chandigarh: "04",
-  "Dadra and Nagar Haveli and Daman and Diu": "26",
-  Lakshadweep: "31",
-  Puducherry: "34",
-  "Andaman and Nicobar Islands": "35",
-};
-
-const PRODUCT_UNITS = [
-  "PCS",
-  "KG",
-  "GRAM",
-  "LITER",
-  "METER",
-  "BOX",
-  "DOZEN",
-  "SET",
-];
 
 export async function GET(req) {
   const { searchParams } = new URL(req.url);
@@ -149,7 +100,7 @@ export async function GET(req) {
     th { padding: 10px 6px; text-align: left; font-size: 11px; border-bottom: 1px solid #d1d5db; font-weight: 600; color: #000; }
     th.center { text-align: center; }
     th.right { text-align: right; }
-    td { padding: 10px 6px; font-size: 12px; border-bottom: 1px solid #e5e7eb; }
+    td { padding: 10px 6px; font-size: 12px; border-bottom: 1px solid #e5e7eb; word-wrap: break-word; word-break: break-word; }
     td.center { text-align: center; }
     td.right { text-align: right; }
     tbody tr:hover { background: #f9fafb; }
@@ -270,7 +221,7 @@ export async function GET(req) {
       </div>
 
       <div class="amount-words">
-        Amount in words: <span>Rupees ${Math.floor(invoice.totalAmount || 0).toLocaleString("en-IN")} Only</span>
+        Amount in words: <span>Rupees ${numberToWords(invoice.totalAmount || 0)} Only</span>
       </div>
     </div>
 
@@ -284,6 +235,16 @@ export async function GET(req) {
       <div class="footer-right">
         <p>Thank you for your business!</p>
         <p>This is a computer-generated invoice and does not require signature.</p>
+      </div>
+    </div>
+     <div style="padding: 24px; border-top: 1px solid #d1d5db; display: flex; justify-content: space-between;">
+      <div style="text-align: center; min-width: 200px;">
+        <div style="height: 60px;"></div>
+        <p style="font-size: 12px; color: #6b7280; margin-top: 8px;">Prepared By</p>
+      </div>
+      <div style="text-align: center; min-width: 200px;">
+        <div style="height: 60px;"></div>
+        <p style="font-size: 12px; color: #6b7280; margin-top: 8px;">Authorized Signatory</p>
       </div>
     </div>
   </div>
