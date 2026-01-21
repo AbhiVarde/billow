@@ -1,18 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { Equal, X, LogOut } from "lucide-react";
+import { Equal, X, LogOut, User, ChevronDown } from "lucide-react";
 import { Container } from "@/components/container";
 import { account } from "@/lib/appwrite";
 import { toast } from "sonner";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function Navbar({ user = null }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
 
   const handleLogout = async () => {
     try {
@@ -25,7 +33,7 @@ export function Navbar({ user = null }) {
   };
 
   const getInitials = (user) => {
-    if (user.name) {
+    if (user?.name) {
       return user.name
         .split(" ")
         .map((n) => n[0])
@@ -33,40 +41,84 @@ export function Navbar({ user = null }) {
         .toUpperCase()
         .slice(0, 2);
     }
-    return user.email.charAt(0).toUpperCase();
+    return user?.email?.charAt(0)?.toUpperCase() ?? "";
   };
 
   const scrollToSection = (e, id) => {
     e.preventDefault();
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-      history.replaceState(null, "", `#${id}`);
-      setIsMenuOpen(false);
+
+    if (pathname === "/") {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+        history.replaceState(null, "", `#${id}`);
+        setIsMenuOpen(false);
+      }
+      return;
     }
+
+    router.push(`/#${id}`);
+    setIsMenuOpen(false);
   };
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+
+    const hash = window.location.hash.replace("#", "");
+    if (!hash) return;
+
+    const el = document.getElementById(hash);
+    if (!el) return;
+
+    const t = setTimeout(() => {
+      el.scrollIntoView({ behavior: "smooth" });
+    }, 100);
+
+    return () => clearTimeout(t);
+  }, [pathname]);
 
   if (user) {
     return (
       <header className="fixed top-0 left-0 z-50 w-full bg-background">
         <Container>
-          <div className="h-14 flex items-center justify-between">
+          <div className="flex h-14 items-center justify-between">
             <h1 className="text-[17px] font-medium tracking-tight">Billow</h1>
 
             <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground text-[11px] font-medium">
-                {getInitials(user)}
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    className="flex items-center gap-1 cursor-pointer transition hover:opacity-80
+               [&[data-state=open]_svg]:rotate-180"
+                  >
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground">
+                      {getInitials(user)}
+                    </div>
+
+                    <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200" />
+                  </button>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem
+                    onClick={() => router.push("/setup")}
+                    className="cursor-pointer"
+                  >
+                    <User className="mr-2 h-4 w-4" />
+                    <span className="text-[13px]">Business Profile</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={handleLogout}
+                    className="cursor-pointer text-destructive focus:text-destructive"
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span className="text-[13px]">Logout</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
               <ThemeToggle />
-
-              <button
-                onClick={handleLogout}
-                aria-label="Logout"
-                className="flex items-center justify-center w-5 h-5 rounded-full bg-transparent hover:opacity-70 transition cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
             </div>
           </div>
         </Container>
@@ -77,12 +129,12 @@ export function Navbar({ user = null }) {
   return (
     <header className="fixed top-0 left-0 z-50 w-full bg-background">
       <Container>
-        <div className="h-14 flex items-center justify-between">
+        <div className="flex h-14 items-center justify-between">
           <Link href="/" className="text-[17px] font-medium tracking-tight">
             Billow
           </Link>
 
-          <nav className="hidden md:flex items-center gap-4">
+          <nav className="hidden items-center gap-4 md:flex">
             <Link
               href="#features"
               onClick={(e) => scrollToSection(e, "features")}
@@ -109,7 +161,7 @@ export function Navbar({ user = null }) {
           <div className="flex items-center gap-3">
             <Button
               onClick={() => router.push("/login")}
-              className="h-7 px-3 text-[13px] rounded-full font-normal bg-primary text-primary-foreground hover:bg-primary/90"
+              className="h-7 rounded-full bg-primary px-3 text-[13px] font-normal text-primary-foreground hover:bg-primary/90"
             >
               Login
             </Button>
@@ -124,9 +176,9 @@ export function Navbar({ user = null }) {
               aria-label="Toggle menu"
             >
               {isMenuOpen ? (
-                <X className="w-6 h-6" />
+                <X className="h-6 w-6" />
               ) : (
-                <Equal className="w-6 h-6" />
+                <Equal className="h-6 w-6" />
               )}
             </button>
           </div>
@@ -134,9 +186,9 @@ export function Navbar({ user = null }) {
       </Container>
 
       {isMenuOpen && (
-        <div className="md:hidden fixed top-14 left-0 z-50 w-full h-[calc(100vh-56px)] bg-background">
+        <div className="fixed top-14 left-0 z-50 h-[calc(100vh-56px)] w-full bg-background md:hidden">
           <Container className="h-full">
-            <nav className="flex flex-col h-full pt-8 gap-3">
+            <nav className="flex h-full flex-col gap-3 pt-8">
               <Link
                 href="#features"
                 onClick={(e) => scrollToSection(e, "features")}
@@ -159,7 +211,7 @@ export function Navbar({ user = null }) {
                 FAQs
               </Link>
 
-              <div className="mt-auto pb-6">
+              <div className="pt-4">
                 <ThemeToggle />
               </div>
             </nav>

@@ -1,5 +1,7 @@
 "use client";
+
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { account, databases, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
@@ -14,32 +16,30 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Query, ID } from "appwrite";
 import { toast } from "sonner";
+import { Trash2 } from "lucide-react";
 
 export default function CreateInvoicePage() {
   const [user, setUser] = useState(null);
+  const [userDoc, setUserDoc] = useState(null);
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const router = useRouter();
 
-  const [step, setStep] = useState("customer");
   const [selectedCustomerId, setSelectedCustomerId] = useState("");
-  const [isAddingCustomer, setIsAddingCustomer] = useState(false);
-
+  const [invoiceItems, setInvoiceItems] = useState([]);
   const [selectedProductId, setSelectedProductId] = useState("");
-  const [isAddingProduct, setIsAddingProduct] = useState(false);
-
-  const [customerName, setCustomerName] = useState("");
-  const [customerGstin, setCustomerGstin] = useState("");
-  const [customerState, setCustomerState] = useState("");
-
-  const [productName, setProductName] = useState("");
-  const [productHsn, setProductHsn] = useState("");
-  const [productPrice, setProductPrice] = useState("");
-  const [productGst, setProductGst] = useState("");
-
   const [quantity, setQuantity] = useState("1");
 
   useEffect(() => {
@@ -50,6 +50,16 @@ export default function CreateInvoicePage() {
     try {
       const userData = await account.get();
       setUser(userData);
+
+      const userDocs = await databases.listDocuments(
+        DATABASE_ID,
+        COLLECTIONS.USERS,
+        [Query.equal("userId", userData.$id)],
+      );
+
+      if (userDocs.documents.length > 0) {
+        setUserDoc(userDocs.documents[0]);
+      }
 
       const [customersRes, productsRes] = await Promise.all([
         databases.listDocuments(DATABASE_ID, COLLECTIONS.CUSTOMERS, [
@@ -63,133 +73,157 @@ export default function CreateInvoicePage() {
       setCustomers(customersRes.documents);
       setProducts(productsRes.documents);
 
-      if (customersRes.documents.length > 0 && !isAddingCustomer) {
+      if (customersRes.documents.length > 0) {
         setSelectedCustomerId(customersRes.documents[0].$id);
-      }
-      if (productsRes.documents.length > 0 && !isAddingProduct) {
-        setSelectedProductId(productsRes.documents[0].$id);
       }
     } catch (err) {
       console.error("Error loading data:", err);
+      toast.error("Failed to load data");
+      router.push("/dashboard");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSaveCustomer = async () => {
-    const name = customerName.trim();
-    const state = customerState.trim();
-    if (!name || !state) {
-      toast.error("Please fill required fields");
+  const handleAddProduct = () => {
+    if (!selectedProductId) {
+      toast.error("Please select a product");
       return;
     }
 
-    setSaving(true);
-    try {
-      const newCustomer = await databases.createDocument(
-        DATABASE_ID,
-        COLLECTIONS.CUSTOMERS,
-        ID.unique(),
-        {
-          userId: user.$id,
-          name,
-          gstin: customerGstin.trim(),
-          state,
-        },
-      );
-
-      toast.success("Customer added");
-      setCustomerName("");
-      setCustomerGstin("");
-      setCustomerState("");
-      setIsAddingCustomer(false);
-      await loadData();
-      setSelectedCustomerId(newCustomer.$id);
-      setStep("product");
-    } catch (err) {
-      toast.error("Failed to save customer", { description: err.message });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleSaveProduct = async () => {
-    const name = productName.trim();
-    const priceStr = productPrice.trim();
-    const gstStr = productGst.trim();
-
-    if (!name || !priceStr || !gstStr) {
-      toast.error("Please fill all required fields");
+    const qty = parseInt(quantity) || 1;
+    if (qty <= 0) {
+      toast.error("Quantity must be greater than 0");
       return;
     }
 
-    const price = parseFloat(priceStr);
-    const gst = parseFloat(gstStr);
+    const product = products.find((p) => p.$id === selectedProductId);
+    if (!product) return;
 
-    if (isNaN(price) || isNaN(gst)) {
-      toast.error("Price and GST must be valid numbers");
-      return;
-    }
+    const existingIndex = invoiceItems.findIndex(
+      (item) => item.productId === selectedProductId,
+    );
 
-    setSaving(true);
-    try {
-      const newProduct = await databases.createDocument(
-        DATABASE_ID,
-        COLLECTIONS.PRODUCTS,
-        ID.unique(),
-        {
-          userId: user.$id,
-          name,
-          hsn: productHsn.trim(),
-          price,
-          gstRate: gst,
-        },
-      );
-
+    if (existingIndex !== -1) {
+      const updated = [...invoiceItems];
+      updated[existingIndex].quantity += qty;
+      updated[existingIndex].total =
+        updated[existingIndex].quantity * updated[existingIndex].price;
+      setInvoiceItems(updated);
+      toast.success("Quantity updated");
+    } else {
+      const newItem = {
+        productId: product.$id,
+        name: product.name,
+        hsn: product.hsn || "",
+        price: product.price,
+        gstRate: product.gstRate,
+        quantity: qty,
+        total: product.price * qty,
+      };
+      setInvoiceItems([...invoiceItems, newItem]);
       toast.success("Product added");
-      setIsAddingProduct(false);
-      await loadData();
-      setSelectedProductId(newProduct.$id);
-      setStep("quantity");
-    } catch (err) {
-      toast.error("Failed to save product", { description: err.message });
-    } finally {
-      setSaving(false);
     }
+
+    setQuantity("1");
   };
 
-  const selectedCustomer = customers.find((c) => c.$id === selectedCustomerId);
-  const selectedProduct = products.find((p) => p.$id === selectedProductId);
+  const handleRemoveProduct = (productId) => {
+    setInvoiceItems(
+      invoiceItems.filter((item) => item.productId !== productId),
+    );
+    toast.success("Product removed");
+  };
 
-  const priceNum = selectedProduct
-    ? Number(selectedProduct.price) || 0
-    : Number(parseFloat(productPrice)) || 0;
+  const handleUpdateQuantity = (productId, newQty) => {
+    const qty = parseInt(newQty) || 1;
+    if (qty <= 0) return;
 
-  const gstPercent = selectedProduct
-    ? Number(selectedProduct.gstRate) || 0
-    : Number(parseFloat(productGst)) || 0;
-
-  const qty = Number(quantity) || 1;
-
-  const subtotal = priceNum * qty;
-  const gstAmount = subtotal * (gstPercent / 100);
-  const total = subtotal + gstAmount;
-
-  const handleBack = () => {
-    if (step === "preview") {
-      setStep("quantity");
-    } else if (step === "quantity") {
-      setStep("product");
-    } else if (step === "product") {
-      if (isAddingProduct) {
-        setIsAddingProduct(false);
-      } else {
-        setStep("customer");
+    const updated = invoiceItems.map((item) => {
+      if (item.productId === productId) {
+        return {
+          ...item,
+          quantity: qty,
+          total: item.price * qty,
+        };
       }
-    } else if (step === "customer") {
-      if (isAddingCustomer) {
-        setIsAddingCustomer(false);
-      }
+      return item;
+    });
+    setInvoiceItems(updated);
+  };
+
+  const calculateTotals = () => {
+    const subtotal = invoiceItems.reduce((sum, item) => sum + item.total, 0);
+    const gstAmount = invoiceItems.reduce(
+      (sum, item) => sum + item.total * (item.gstRate / 100),
+      0,
+    );
+    const total = subtotal + gstAmount;
+    return { subtotal, gstAmount, total };
+  };
+
+  const generateInvoiceNumber = () => {
+    const timestamp = Date.now();
+    const random = Math.floor(Math.random() * 1000);
+    return `INV-${timestamp}-${random}`;
+  };
+
+  const handleCreateInvoice = async () => {
+    if (!selectedCustomerId) {
+      toast.error("Please select a customer");
+      return;
+    }
+
+    if (invoiceItems.length === 0) {
+      toast.error("Please add at least one product");
+      return;
+    }
+
+    setCreating(true);
+    try {
+      const { subtotal, gstAmount, total } = calculateTotals();
+      const invoiceNumber = generateInvoiceNumber();
+
+      const invoice = await databases.createDocument(
+        DATABASE_ID,
+        COLLECTIONS.INVOICES,
+        ID.unique(),
+        {
+          userId: user.$id,
+          invoiceNumber,
+          customerId: selectedCustomerId,
+          subtotal,
+          gstAmount,
+          totalAmount: total,
+          status: "Paid",
+        },
+      );
+
+      await Promise.all(
+        invoiceItems.map((item) =>
+          databases.createDocument(
+            DATABASE_ID,
+            COLLECTIONS.INVOICE_ITEMS,
+            ID.unique(),
+            {
+              invoiceId: invoice.$id,
+              productId: item.productId,
+              quantity: item.quantity,
+              price: item.price,
+              gstRate: item.gstRate,
+              total: item.total,
+            },
+          ),
+        ),
+      );
+
+      toast.success("Invoice created successfully!");
+      router.push(`/dashboard/invoices/${invoice.$id}`);
+    } catch (err) {
+      console.error("Error creating invoice:", err);
+      toast.error("Failed to create invoice", { description: err.message });
+    } finally {
+      setCreating(false);
     }
   };
 
@@ -201,457 +235,199 @@ export default function CreateInvoicePage() {
     );
   }
 
+  const { subtotal, gstAmount, total } = calculateTotals();
+  const selectedCustomer = customers.find((c) => c.$id === selectedCustomerId);
+
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar user={user} />
       <main className="flex-1 pt-14">
-        <section className="py-16">
+        <section className="py-8">
           <Container>
-            <h1 className="text-2xl font-medium mb-1">Create GST Invoice</h1>
-            <p className="text-sm text-muted-foreground mb-8">
-              {step === "customer" && "Step 1: Select or add customer"}
-              {step === "product" && "Step 2: Select or add product/service"}
-              {step === "quantity" && "Step 3: Quantity & Amount"}
-              {step === "preview" && "Step 4: Review GST Invoice"}
-            </p>
+            <div className="mb-6">
+              <h1 className="text-[24px] font-medium tracking-tight">
+                Create GST Invoice
+              </h1>
+              <p className="text-[13px] text-muted-foreground">
+                Select customer and add products to generate invoice
+              </p>
+            </div>
 
-            <div className="max-w-2xl mx-auto">
-              {step === "customer" && (
-                <div className="bg-card rounded-lg p-6 space-y-5">
-                  <h2 className="text-[16px] font-medium">Customer</h2>
+            <div className="grid gap-6 lg:grid-cols-3">
+              <div className="lg:col-span-2 space-y-6">
+                <div className="bg-card rounded-lg p-6 space-y-4">
+                  <div className="space-y-2">
+                    <Label>Select Customer</Label>
+                    <Select
+                      value={selectedCustomerId}
+                      onValueChange={setSelectedCustomerId}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose customer" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {customers.map((customer) => (
+                          <SelectItem key={customer.$id} value={customer.$id}>
+                            {customer.name}{" "}
+                            {customer.gstin ? `(${customer.gstin})` : ""}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                  {customers.length > 0 && !isAddingCustomer ? (
-                    <>
-                      <div className="space-y-1.5">
-                        <Label>Select Customer</Label>
-                        <Select
-                          value={selectedCustomerId}
-                          onValueChange={setSelectedCustomerId}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Choose a customer" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {customers.map((cust) => (
-                              <SelectItem key={cust.$id} value={cust.$id}>
-                                {cust.name}{" "}
-                                {cust.gstin ? `(${cust.gstin})` : ""}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <Button
-                        variant="outline"
-                        className="w-full"
-                        onClick={() => {
-                          setIsAddingCustomer(true);
-                          setSelectedCustomerId("");
-                          setCustomerName("");
-                          setCustomerGstin("");
-                          setCustomerState("");
-                        }}
-                      >
-                        + Add New Customer
-                      </Button>
-
-                      <Button
-                        className="w-full h-9"
-                        disabled={saving || !selectedCustomerId}
-                        onClick={() => setStep("product")}
-                      >
-                        Continue
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <div className="space-y-4">
-                        <div className="space-y-1.5">
-                          <Label>Customer Name *</Label>
-                          <Input
-                            placeholder="Enter customer name"
-                            value={customerName}
-                            onChange={(e) => setCustomerName(e.target.value)}
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label>GSTIN (optional)</Label>
-                          <Input
-                            placeholder="Enter GSTIN"
-                            value={customerGstin}
-                            onChange={(e) =>
-                              setCustomerGstin(e.target.value.toUpperCase())
-                            }
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label>State *</Label>
-                          <Input
-                            placeholder="Enter state"
-                            value={customerState}
-                            onChange={(e) => setCustomerState(e.target.value)}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex gap-3 mt-6">
-                        {customers.length > 0 && (
-                          <Button
-                            variant="outline"
-                            className="flex-1"
-                            onClick={() => setIsAddingCustomer(false)}
-                          >
-                            Back to list
-                          </Button>
-                        )}
-                        <Button
-                          className="flex-1 h-9"
-                          disabled={
-                            saving ||
-                            !customerName.trim() ||
-                            !customerState.trim()
-                          }
-                          onClick={handleSaveCustomer}
-                        >
-                          {saving ? "Saving..." : "Save & Continue"}
-                        </Button>
-                      </div>
-                    </>
+                  {selectedCustomer && (
+                    <div className="p-3 bg-muted/50 rounded-md text-sm">
+                      <p className="font-medium">{selectedCustomer.name}</p>
+                      <p className="text-muted-foreground">
+                        GSTIN: {selectedCustomer.gstin || "Unregistered"}
+                      </p>
+                      <p className="text-muted-foreground">
+                        State: {selectedCustomer.state}
+                      </p>
+                    </div>
                   )}
                 </div>
-              )}
 
-              {step === "product" && (
-                <div className="bg-card rounded-lg p-6 space-y-5">
-                  <h2 className="text-[16px] font-medium">Product / Service</h2>
+                <div className="bg-card rounded-lg p-6 space-y-4">
+                  <h3 className="font-medium">Add Products</h3>
 
-                  {products.length > 0 && !isAddingProduct ? (
-                    <>
-                      <div className="space-y-1.5">
-                        <Label>Select Product</Label>
-                        <Select
-                          value={selectedProductId}
-                          onValueChange={setSelectedProductId}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Choose a product" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {products.map((prod) => (
-                              <SelectItem key={prod.$id} value={prod.$id}>
-                                {prod.name} - ₹{prod.price} ({prod.gstRate}%
-                                GST)
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <Button
-                        variant="outline"
-                        className="w-full"
-                        onClick={() => {
-                          setIsAddingProduct(true);
-                          setSelectedProductId("");
-                          setProductName("");
-                          setProductHsn("");
-                          setProductPrice("");
-                          setProductGst("");
-                        }}
+                  <div className="grid grid-cols-[1fr,auto,auto] gap-3 items-end">
+                    <div className="space-y-2">
+                      <Label>Product</Label>
+                      <Select
+                        value={selectedProductId}
+                        onValueChange={setSelectedProductId}
                       >
-                        + Add New Product
-                      </Button>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select product" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {products.map((product) => (
+                            <SelectItem key={product.$id} value={product.$id}>
+                              {product.name} - ₹{product.price} (
+                              {product.gstRate}% GST)
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                      <div className="flex gap-3 mt-6">
-                        <Button
-                          variant="outline"
-                          className="flex-1"
-                          onClick={handleBack}
-                        >
-                          Back
-                        </Button>
-                        <Button
-                          className="flex-1 h-9"
-                          disabled={saving || !selectedProductId}
-                          onClick={() => setStep("quantity")}
-                        >
-                          Continue
-                        </Button>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="space-y-4">
-                        <div className="space-y-1.5">
-                          <Label>Product/Service Name *</Label>
-                          <Input
-                            placeholder="e.g. Local Supplier"
-                            value={productName}
-                            onChange={(e) => setProductName(e.target.value)}
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label>HSN / SAC Code (optional)</Label>
-                          <Input
-                            placeholder="e.g. 998314"
-                            value={productHsn}
-                            onChange={(e) => setProductHsn(e.target.value)}
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label>Price (₹) *</Label>
-                          <Input
-                            type="number"
-                            placeholder="Unit price"
-                            value={productPrice}
-                            onChange={(e) => setProductPrice(e.target.value)}
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label>GST % *</Label>
-                          <Input
-                            type="number"
-                            placeholder="e.g. 18"
-                            value={productGst}
-                            onChange={(e) => setProductGst(e.target.value)}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex gap-3 mt-6">
-                        {products.length > 0 && (
-                          <Button
-                            variant="outline"
-                            className="flex-1"
-                            onClick={() => setIsAddingProduct(false)}
-                          >
-                            Back to list
-                          </Button>
-                        )}
-                        <Button
-                          className="flex-1 h-9"
-                          disabled={
-                            saving ||
-                            !productName.trim() ||
-                            !productPrice.trim() ||
-                            !productGst.trim()
-                          }
-                          onClick={handleSaveProduct}
-                        >
-                          {saving ? "Saving..." : "Save & Continue"}
-                        </Button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-
-              {step === "quantity" && (
-                <div className="bg-card rounded-lg p-6 space-y-6">
-                  <h2 className="text-lg font-medium">Quantity & Amount</h2>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="space-y-1.5">
-                      <Label>Quantity</Label>
+                    <div className="space-y-2">
+                      <Label>Qty</Label>
                       <Input
                         type="number"
                         min="1"
                         value={quantity}
-                        onChange={(e) => setQuantity(e.target.value || "1")}
+                        onChange={(e) => setQuantity(e.target.value)}
+                        className="w-20"
                       />
                     </div>
 
-                    <div className="space-y-1.5">
-                      <Label>Unit Price</Label>
-                      <div className="text-lg font-medium">
-                        ₹{priceNum.toFixed(2)}
-                      </div>
-                    </div>
+                    <Button onClick={handleAddProduct}>Add</Button>
+                  </div>
 
-                    <div className="space-y-1.5">
-                      <Label>GST Rate</Label>
-                      <div className="text-lg font-medium">{gstPercent}%</div>
+                  {invoiceItems.length > 0 && (
+                    <div className="border rounded-lg overflow-hidden mt-4">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Product</TableHead>
+                            <TableHead>HSN</TableHead>
+                            <TableHead className="text-right">Price</TableHead>
+                            <TableHead className="text-center">Qty</TableHead>
+                            <TableHead className="text-right">GST %</TableHead>
+                            <TableHead className="text-right">Total</TableHead>
+                            <TableHead className="w-10"></TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {invoiceItems.map((item) => (
+                            <TableRow key={item.productId}>
+                              <TableCell className="font-medium">
+                                {item.name}
+                              </TableCell>
+                              <TableCell>{item.hsn || "-"}</TableCell>
+                              <TableCell className="text-right">
+                                ₹{item.price.toFixed(2)}
+                              </TableCell>
+                              <TableCell className="text-center">
+                                <Input
+                                  type="number"
+                                  min="1"
+                                  value={item.quantity}
+                                  onChange={(e) =>
+                                    handleUpdateQuantity(
+                                      item.productId,
+                                      e.target.value,
+                                    )
+                                  }
+                                  className="w-16 h-8 text-center mx-auto"
+                                />
+                              </TableCell>
+                              <TableCell className="text-right">
+                                {item.gstRate}%
+                              </TableCell>
+                              <TableCell className="text-right font-medium">
+                                ₹{item.total.toFixed(2)}
+                              </TableCell>
+                              <TableCell>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() =>
+                                    handleRemoveProduct(item.productId)
+                                  }
+                                >
+                                  <Trash2 className="w-4 h-4 text-destructive" />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                <div className="bg-card rounded-lg p-6 space-y-4 sticky top-20">
+                  <h3 className="font-medium">Invoice Summary</h3>
+
+                  <div className="space-y-3 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Subtotal</span>
+                      <span>₹{subtotal.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Total GST</span>
+                      <span>₹{gstAmount.toFixed(2)}</span>
+                    </div>
+                    <div className="border-t pt-3 flex justify-between font-medium text-base">
+                      <span>Total Amount</span>
+                      <span>₹{total.toFixed(2)}</span>
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-5 bg-muted/30">
-                    <div className="space-y-3">
-                      <div className="flex justify-between text-sm">
-                        <span>Subtotal (₹)</span>
-                        <span>₹{subtotal.toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span>CGST ({gstPercent / 2}%) (₹)</span>
-                        <span>₹{(gstAmount / 2).toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span>SGST ({gstPercent / 2}%) (₹)</span>
-                        <span>₹{(gstAmount / 2).toFixed(2)}</span>
-                      </div>
-                      <div className="border-t pt-3 flex justify-between font-medium text-lg">
-                        <span>Total Amount (₹)</span>
-                        <span>₹{total.toFixed(2)}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-3">
+                  <div className="pt-4 space-y-3">
                     <Button
-                      variant="outline"
-                      className="flex-1"
-                      onClick={handleBack}
+                      onClick={handleCreateInvoice}
+                      disabled={creating || invoiceItems.length === 0}
+                      className="w-full"
                     >
-                      Back
+                      {creating ? "Creating..." : "Create Invoice"}
                     </Button>
                     <Button
-                      className="flex-1"
-                      onClick={() => setStep("preview")}
+                      variant="outline"
+                      onClick={() => router.push("/dashboard")}
+                      className="w-full"
                     >
-                      Preview GST Invoice
+                      Cancel
                     </Button>
                   </div>
                 </div>
-              )}
-
-              {step === "preview" && (
-                <div className="bg-white border border-gray-300 rounded-lg shadow-sm overflow-hidden max-w-4xl mx-auto">
-                  <div className="bg-blue-900 text-white p-6">
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <h1 className="text-2xl font-bold">TAX INVOICE</h1>
-                        <p className="text-sm opacity-90 mt-1">
-                          GST Invoice under GST Act
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold">Invoice No: [AUTO]</p>
-                        <p className="text-sm">
-                          Date: {new Date().toLocaleDateString("en-IN")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-6 p-6 border-b">
-                    <div>
-                      <h3 className="font-bold text-lg mb-2">
-                        Supplier Details
-                      </h3>
-                      <p className="font-medium">Your Business Name</p>
-                      <p className="text-sm">Your Address Line 1</p>
-                      <p className="text-sm">Your Address Line 2, City</p>
-                      <p className="text-sm">State: Gujarat, PIN: 395xxx</p>
-                      <p className="text-sm mt-2">
-                        GSTIN:{" "}
-                        <span className="font-medium">24XXXXXXXXXXXX</span>
-                      </p>
-                    </div>
-
-                    <div>
-                      <h3 className="font-bold text-lg mb-2">
-                        Bill To / Ship To
-                      </h3>
-                      <p className="font-medium">
-                        {selectedCustomer?.name || customerName}
-                      </p>
-                      <p className="text-sm">
-                        GSTIN:{" "}
-                        {selectedCustomer?.gstin ||
-                          customerGstin ||
-                          "Unregistered"}
-                      </p>
-                      <p className="text-sm">
-                        State: {selectedCustomer?.state || customerState}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="p-6">
-                    <table className="w-full text-sm border-collapse">
-                      <thead className="bg-gray-100">
-                        <tr className="border-b">
-                          <th className="p-3 text-left">
-                            Description of Goods
-                          </th>
-                          <th className="p-3 text-center">HSN/SAC</th>
-                          <th className="p-3 text-center">Qty</th>
-                          <th className="p-3 text-right">Rate (₹)</th>
-                          <th className="p-3 text-right">Amount (₹)</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr className="border-b">
-                          <td className="p-3">
-                            {selectedProduct?.name || productName}
-                          </td>
-                          <td className="p-3 text-center">
-                            {productHsn || selectedProduct?.hsn || "-"}
-                          </td>
-                          <td className="p-3 text-center">{quantity}</td>
-                          <td className="p-3 text-right">
-                            ₹{priceNum.toFixed(2)}
-                          </td>
-                          <td className="p-3 text-right font-medium">
-                            ₹{subtotal.toFixed(2)}
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-
-                    <div className="mt-6 border rounded-lg overflow-hidden">
-                      <div className="bg-gray-50 p-4 font-semibold">
-                        Tax Summary
-                      </div>
-                      <div className="p-4">
-                        <div className="flex justify-between py-1">
-                          <span>Taxable Value</span>
-                          <span>₹{subtotal.toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between py-1">
-                          <span>CGST ({gstPercent / 2}%)</span>
-                          <span>₹{(gstAmount / 2).toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between py-1">
-                          <span>SGST ({gstPercent / 2}%)</span>
-                          <span>₹{(gstAmount / 2).toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between py-2 font-bold border-t mt-2">
-                          <span>Total Amount</span>
-                          <span>₹{total.toFixed(2)}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 text-sm italic">
-                      Amount Chargeable (in words): <br />
-                      <strong>
-                        One Lakh Seventy Four Thousand Nine Hundred Eighty Two
-                        Only
-                      </strong>
-                    </div>
-                  </div>
-
-                  <div className="p-6 border-t text-center text-sm text-gray-600">
-                    <p>Thank you for your business!</p>
-                    <p className="mt-1">
-                      This is a computer generated invoice and does not require
-                      signature
-                    </p>
-                  </div>
-
-                  <div className="flex gap-4 p-6 border-t bg-gray-50">
-                    <Button
-                      variant="outline"
-                      className="flex-1"
-                      onClick={handleBack}
-                    >
-                      Back
-                    </Button>
-                    <Button className="flex-1">Generate & Download PDF</Button>
-                  </div>
-                </div>
-              )}
+              </div>
             </div>
           </Container>
         </section>

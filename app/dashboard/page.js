@@ -45,7 +45,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Query, ID } from "appwrite";
 import { toast } from "sonner";
 import { Pencil, Trash2, Plus } from "lucide-react";
-import { INDIAN_STATES } from "@/app/contants";
+import { INDIAN_STATES, PRODUCT_TYPES, PRODUCT_UNITS } from "@/app/contants";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function DashboardPage() {
   const [user, setUser] = useState(null);
@@ -62,6 +63,9 @@ export default function DashboardPage() {
     name: "",
     gstin: "",
     state: "",
+    pan: "",
+    phone: "",
+    address: "",
   });
 
   const [productDialog, setProductDialog] = useState(false);
@@ -71,6 +75,8 @@ export default function DashboardPage() {
     hsn: "",
     price: "",
     gstRate: "",
+    unit: "",
+    productType: "",
   });
 
   const [deleteDialog, setDeleteDialog] = useState(false);
@@ -130,23 +136,40 @@ export default function DashboardPage() {
       ? COLLECTIONS.CUSTOMERS
       : COLLECTIONS.PRODUCTS;
 
-    if (isCustomer && (!form.name.trim() || !form.state.trim())) {
-      toast.error("Please fill required fields");
-      return;
-    }
-
-    if (!isCustomer && (!form.name.trim() || !form.price || !form.gstRate)) {
-      toast.error("Please fill all required fields");
-      return;
+    if (isCustomer) {
+      if (!form.name.trim() || !form.state.trim()) {
+        toast.error("Name and State are required");
+        return;
+      }
+    } else {
+      if (
+        !form.name.trim() ||
+        !form.price ||
+        !form.gstRate ||
+        !form.unit ||
+        !form.productType
+      ) {
+        toast.error("Name, Price, GST, Unit and Product Type are required");
+        return;
+      }
     }
 
     let data = isCustomer
-      ? { name: form.name.trim(), gstin: form.gstin.trim(), state: form.state }
+      ? {
+          name: form.name.trim(),
+          gstin: form.gstin.trim(),
+          state: form.state,
+          pan: form.pan.trim().toUpperCase(),
+          phone: form.phone.trim(),
+          address: form.address.trim(),
+        }
       : {
           name: form.name.trim(),
           hsn: form.hsn.trim(),
           price: parseFloat(form.price),
           gstRate: parseFloat(form.gstRate),
+          unit: form.unit,
+          productType: form.productType,
         };
 
     if (!isCustomer && (isNaN(data.price) || isNaN(data.gstRate))) {
@@ -236,10 +259,24 @@ export default function DashboardPage() {
   const resetDialog = (type) => {
     if (type === "customer") {
       setEditingCustomer(null);
-      setCustomerForm({ name: "", gstin: "", state: "" });
+      setCustomerForm({
+        name: "",
+        gstin: "",
+        state: "",
+        pan: "",
+        phone: "",
+        address: "",
+      });
     } else {
       setEditingProduct(null);
-      setProductForm({ name: "", hsn: "", price: "", gstRate: "" });
+      setProductForm({
+        name: "",
+        hsn: "",
+        price: "",
+        gstRate: "",
+        unit: "",
+        productType: "",
+      });
     }
   };
 
@@ -265,7 +302,7 @@ export default function DashboardPage() {
             Add {isCustomer ? "Customer" : "Product"}
           </Button>
         </DialogTrigger>
-        <DialogContent>
+        <DialogContent key={editing?.$id || "new"}>
           <DialogHeader>
             <DialogTitle>
               {editing ? "Edit" : "Add"} {isCustomer ? "Customer" : "Product"}
@@ -273,11 +310,9 @@ export default function DashboardPage() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-1.5">
-              <Label>
-                {isCustomer ? "Customer" : "Product/Service"} Name *
-              </Label>
+              <Label>{isCustomer ? "Customer" : "Product/Service"} Name</Label>
               <Input
-                value={form.name}
+                value={form.name || ""}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder={
                   isCustomer ? "Enter customer name" : "e.g. Local Supplier"
@@ -288,9 +323,9 @@ export default function DashboardPage() {
             {isCustomer ? (
               <>
                 <div className="space-y-1.5">
-                  <Label>GSTIN (optional)</Label>
+                  <Label>GSTIN</Label>
                   <Input
-                    value={form.gstin}
+                    value={form.gstin || ""}
                     onChange={(e) =>
                       setForm({ ...form, gstin: e.target.value.toUpperCase() })
                     }
@@ -299,7 +334,41 @@ export default function DashboardPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>State *</Label>
+                  <Label>PAN</Label>
+                  <Input
+                    value={form.pan || ""}
+                    onChange={(e) =>
+                      setForm({ ...form, pan: e.target.value.toUpperCase() })
+                    }
+                    placeholder="ABCDE1234F"
+                    maxLength={10}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Phone</Label>
+                  <Input
+                    value={form.phone || ""}
+                    onChange={(e) =>
+                      setForm({ ...form, phone: e.target.value })
+                    }
+                    placeholder="9876543210"
+                    type="tel"
+                    maxLength={15}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Address</Label>
+                  <Textarea
+                    placeholder="Full address (billing / shipping)"
+                    value={form.address || ""}
+                    onChange={(e) =>
+                      setForm({ ...form, address: e.target.value })
+                    }
+                    rows={3}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>State</Label>
                   <Select
                     value={form.state}
                     onValueChange={(val) => setForm({ ...form, state: val })}
@@ -320,29 +389,73 @@ export default function DashboardPage() {
             ) : (
               <>
                 <div className="space-y-1.5">
-                  <Label>HSN/SAC Code (optional)</Label>
+                  <Label>HSN/SAC Code</Label>
                   <Input
-                    value={form.hsn}
+                    value={form.hsn || ""}
                     onChange={(e) => setForm({ ...form, hsn: e.target.value })}
                     placeholder="e.g. 998314"
                   />
                 </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label>Unit</Label>
+                    <Select
+                      value={form.unit}
+                      onValueChange={(val) => setForm({ ...form, unit: val })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select unit" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {PRODUCT_UNITS.map((u) => (
+                          <SelectItem key={u} value={u}>
+                            {u}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label>Product Type</Label>
+                    <Select
+                      value={form.productType}
+                      onValueChange={(val) =>
+                        setForm({ ...form, productType: val })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Goods / Services" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {PRODUCT_TYPES.map((t) => (
+                          <SelectItem key={t} value={t}>
+                            {t}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
                 <div className="space-y-1.5">
-                  <Label>Price (₹) *</Label>
+                  <Label>Price (₹)</Label>
                   <Input
                     type="number"
-                    value={form.price}
+                    value={form.price || ""}
                     onChange={(e) =>
                       setForm({ ...form, price: e.target.value })
                     }
                     placeholder="Unit price"
                   />
                 </div>
+
                 <div className="space-y-1.5">
-                  <Label>GST % *</Label>
+                  <Label>GST %</Label>
                   <Input
                     type="number"
-                    value={form.gstRate}
+                    value={form.gstRate || ""}
                     onChange={(e) =>
                       setForm({ ...form, gstRate: e.target.value })
                     }
@@ -393,7 +506,7 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-[24px] font-medium tracking-tight">
-                  {userDoc?.businessName || user?.name}
+                  Welcome, {userDoc?.businessName || user?.name}
                 </h2>
                 <p className="text-[13px] text-muted-foreground">
                   GSTIN: {userDoc?.gstin}
@@ -502,7 +615,10 @@ export default function DashboardPage() {
                           <TableRow>
                             <TableHead>Name</TableHead>
                             <TableHead>GSTIN</TableHead>
+                            <TableHead>PAN</TableHead>
+                            <TableHead>Phone</TableHead>
                             <TableHead>State</TableHead>
+                            <TableHead>Address</TableHead>
                             <TableHead className="text-right">
                               Actions
                             </TableHead>
@@ -515,7 +631,12 @@ export default function DashboardPage() {
                                 {customer.name}
                               </TableCell>
                               <TableCell>{customer.gstin || "-"}</TableCell>
+                              <TableCell>{customer.pan || "-"}</TableCell>
+                              <TableCell>{customer.phone || "-"}</TableCell>
                               <TableCell>{customer.state}</TableCell>
+                              <TableCell className="max-w-45 truncate">
+                                {customer.address || "-"}
+                              </TableCell>
                               <TableCell className="text-right">
                                 <Button
                                   variant="ghost"
@@ -523,9 +644,12 @@ export default function DashboardPage() {
                                   onClick={() => {
                                     setEditingCustomer(customer);
                                     setCustomerForm({
-                                      name: customer.name,
-                                      gstin: customer.gstin,
-                                      state: customer.state,
+                                      name: customer.name || "",
+                                      gstin: customer.gstin || "",
+                                      pan: customer.pan || "",
+                                      phone: customer.phone || "",
+                                      address: customer.address || "",
+                                      state: customer.state || "",
                                     });
                                     setCustomerDialog(true);
                                   }}
@@ -568,6 +692,8 @@ export default function DashboardPage() {
                           <TableRow>
                             <TableHead>Name</TableHead>
                             <TableHead>HSN/SAC</TableHead>
+                            <TableHead>Unit</TableHead>
+                            <TableHead>Type</TableHead>
                             <TableHead className="text-right">Price</TableHead>
                             <TableHead className="text-right">GST %</TableHead>
                             <TableHead className="text-right">
@@ -582,6 +708,10 @@ export default function DashboardPage() {
                                 {product.name}
                               </TableCell>
                               <TableCell>{product.hsn || "-"}</TableCell>
+                              <TableCell>{product.unit || "-"}</TableCell>
+                              <TableCell>
+                                {product.productType || "-"}
+                              </TableCell>
                               <TableCell className="text-right">
                                 ₹{product.price.toFixed(2)}
                               </TableCell>
@@ -595,10 +725,13 @@ export default function DashboardPage() {
                                   onClick={() => {
                                     setEditingProduct(product);
                                     setProductForm({
-                                      name: product.name,
-                                      hsn: product.hsn,
-                                      price: product.price.toString(),
-                                      gstRate: product.gstRate.toString(),
+                                      name: product.name || "",
+                                      hsn: product.hsn || "",
+                                      price: product.price?.toString() || "",
+                                      gstRate:
+                                        product.gstRate?.toString() || "",
+                                      unit: product.unit || "",
+                                      productType: product.productType || "",
                                     });
                                     setProductDialog(true);
                                   }}
