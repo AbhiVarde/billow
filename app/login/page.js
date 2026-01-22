@@ -24,14 +24,15 @@ function LoginContent() {
 
     if (hasOAuthParams) {
       toast.info("Completing sign in...", { duration: 2000 });
-    }
-
-    // If coming from OAuth, wait longer for session to establish
-    const delay = hasOAuthParams ? 2000 : 0;
-
-    setTimeout(() => {
+      // On mobile, wait longer for cookies to be set
+      const delay = 3000;
+      setTimeout(() => {
+        checkAuthAndRedirect();
+      }, delay);
+    } else {
+      // Regular check with no delay
       checkAuthAndRedirect();
-    }, delay);
+    }
   }, [searchParams]);
 
   const checkAuthAndRedirect = async () => {
@@ -60,7 +61,11 @@ function LoginContent() {
       }
     } catch (error) {
       console.log("User not authenticated", error);
-      toast.dismiss("auth-check");
+      toast.error("Session not found - Cookie blocked?", {
+        id: "auth-check",
+        description: error.message,
+        duration: 5000,
+      });
       setChecking(false);
     }
   };
