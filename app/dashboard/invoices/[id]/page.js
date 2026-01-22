@@ -173,6 +173,12 @@ export default function InvoiceViewPage() {
   const supplierStateCode = GST_STATE_CODES[userDoc.state] || "—";
   const customerStateCode = GST_STATE_CODES[customer.state] || "—";
 
+  // Get discount information
+  const hasDiscount = invoice.discountAmount > 0;
+  const discountType = invoice.discountType || "PERCENT";
+  const discountValue = invoice.discountValue || 0;
+  const discountAmount = invoice.discountAmount || 0;
+
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar user={user} />
@@ -192,7 +198,7 @@ export default function InvoiceViewPage() {
               <div className="flex flex-wrap gap-2 w-full sm:w-auto sm:flex-nowrap">
                 {isPro && (
                   <Select value={pdfType} onValueChange={setPdfType}>
-                    <SelectTrigger className="w-full xs:w-[140px] sm:w-40">
+                    <SelectTrigger className="w-full xs:w-[140px] sm:w-44">
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -369,6 +375,23 @@ export default function InvoiceViewPage() {
                         </td>
                       </tr>
                     ))}
+
+                    {hasDiscount && (
+                      <tr className="border-b border-gray-300">
+                        <td
+                          colSpan="6"
+                          className="py-2 px-2 text-right font-medium text-gray-700"
+                        >
+                          Discount{" "}
+                          {discountType === "PERCENT"
+                            ? `(${discountValue}%)`
+                            : "(Flat)"}
+                        </td>
+                        <td className="text-right py-2 px-2 font-medium text-red-600">
+                          −₹{discountAmount.toFixed(2)}
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
 
@@ -404,6 +427,20 @@ export default function InvoiceViewPage() {
                             </span>
                           </div>
                         </>
+                      )}
+
+                      {hasDiscount && (
+                        <div className="flex justify-between text-red-600">
+                          <span>
+                            Discount
+                            {discountType === "PERCENT"
+                              ? ` (${discountValue}%)`
+                              : " (Flat)"}
+                          </span>
+                          <span className="font-medium">
+                            −₹{discountAmount.toFixed(2)}
+                          </span>
+                        </div>
                       )}
 
                       <div className="border-t border-gray-300 pt-3 flex justify-between font-bold text-base text-black">
@@ -443,11 +480,20 @@ export default function InvoiceViewPage() {
                       {userDoc.bankIfsc || "—"}
                     </p>
                   </div>
-                  <div className="text-left md:text-right pt-3 md:pt-0">
-                    <p className="font-medium text-gray-800">
-                      Thank you for your business!
+                  <div className="text-left md:text-left pt-3 md:pt-0">
+                    <h4 className="font-semibold text-black mb-2">
+                      Terms & Conditions
+                    </h4>
+                    <p className="mb-1">
+                      i. Goods once sold will not be taken back or exchanged.
                     </p>
-                    <p className="mt-1 text-gray-600">
+                    <p className="mb-1">
+                      ii. Subject to {userDoc.state} jurisdiction only.
+                    </p>
+                    <p className="mb-2">
+                      iii. E. & O.E. (Errors and Omissions Excepted).
+                    </p>
+                    <p className="mt-3 text-xs text-gray-500">
                       This is a computer-generated invoice and does not require
                       signature.
                     </p>
@@ -518,6 +564,10 @@ export default function InvoiceViewPage() {
 
         .invoice-container .text-gray-500 {
           color: #6b7280 !important;
+        }
+
+        .invoice-container .text-red-600 {
+          color: #dc2626 !important;
         }
 
         .invoice-container {

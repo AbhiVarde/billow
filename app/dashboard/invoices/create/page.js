@@ -46,6 +46,8 @@ export default function CreateInvoicePage() {
   const [invoiceItems, setInvoiceItems] = useState([]);
   const [selectedProductId, setSelectedProductId] = useState("");
   const [quantity, setQuantity] = useState("1");
+  const [discountType, setDiscountType] = useState("PERCENT");
+  const [discountValue, setDiscountValue] = useState(0);
 
   useEffect(() => {
     if (authLoading) return;
@@ -172,13 +174,33 @@ export default function CreateInvoicePage() {
   };
 
   const calculateTotals = () => {
-    const subtotal = invoiceItems.reduce((sum, item) => sum + item.total, 0);
-    const gstAmount = invoiceItems.reduce(
-      (sum, item) => sum + item.total * (item.gstRate / 100),
+    const itemsTotal = invoiceItems.reduce((sum, item) => sum + item.total, 0);
+
+    // Original GST without discount
+    const originalGst = invoiceItems.reduce(
+      (sum, item) => sum + (item.total * item.gstRate) / 100,
       0,
     );
-    const total = subtotal + gstAmount;
-    return { subtotal, gstAmount, total };
+
+    // Clamp discount value
+    const maxDiscount = discountType === "PERCENT" ? 100 : itemsTotal;
+    const clampedDiscount = Math.min(Math.max(discountValue, 0), maxDiscount);
+
+    // Discount amount
+    const discountAmount =
+      discountType === "PERCENT"
+        ? (itemsTotal * clampedDiscount) / 100
+        : clampedDiscount;
+
+    // Total after applying discount 
+    const total = itemsTotal + originalGst - discountAmount;
+
+    return {
+      subtotal: itemsTotal, // Original subtotal
+      gstAmount: originalGst, // Original GST
+      total,
+      discountAmount,
+    };
   };
 
   function generateInvoiceNumber({
@@ -229,7 +251,7 @@ export default function CreateInvoicePage() {
 
     setCreating(true);
     try {
-      const { subtotal, gstAmount, total } = calculateTotals();
+      const { subtotal, gstAmount, total, discountAmount } = calculateTotals();
       const invoiceNumber = generateInvoiceNumber({
         sequence: invoices.length + 1,
       });
@@ -245,6 +267,9 @@ export default function CreateInvoicePage() {
           subtotal,
           gstAmount,
           totalAmount: total,
+          discountType,
+          discountValue,
+          discountAmount,
         },
       );
 
@@ -288,8 +313,12 @@ export default function CreateInvoicePage() {
     return null;
   }
 
-  const { subtotal, gstAmount, total } = calculateTotals();
+  const { subtotal, gstAmount, total, discountAmount } = calculateTotals();
   const selectedCustomer = customers.find((c) => c.$id === selectedCustomerId);
+  const maxDiscount =
+    discountType === "PERCENT"
+      ? 100
+      : invoiceItems.reduce((sum, i) => sum + i.total, 0);
 
   const isPro = userDoc?.isPro || false;
   const limits = isPro ? PLAN_LIMITS.PRO : PLAN_LIMITS.FREE;
@@ -302,20 +331,22 @@ export default function CreateInvoicePage() {
         <section className="py-8">
           <Container>
             <div className="mb-6">
-              <div className="flex items-center justify-between gap-4 mb-3">
-                <h1 className="text-[20px] sm:text-[24px] font-medium tracking-tight text-center ">
-                  Create GST Invoice
-                </h1>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 mb-3">
                 <Button
                   variant="ghost"
                   onClick={() => router.push("/dashboard")}
-                  className="gap-2 shrink-0 -ml-2 sm:-ml-3 text-muted-foreground hover:text-foreground"
+                  className="gap-2 self-start sm:order-2 shrink-0 -ml-2 sm:-ml-3 text-muted-foreground hover:text-foreground"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   Back to Dashboard
                 </Button>
+
+                <h1 className="text-[20px] sm:text-[24px] font-medium tracking-tight text-left sm:order-1">
+                  Create GST Invoice
+                </h1>
               </div>
-              <p className="text-[13px] text-muted-foreground text-center sm:text-left">
+
+              <p className="text-[13px] text-muted-foreground text-left">
                 Select customer and add products to generate invoice (
                 {invoices.length}/{limits.invoices} invoices used)
               </p>
@@ -516,11 +547,71 @@ export default function CreateInvoicePage() {
                       <span className="text-muted-foreground">Subtotal</span>
                       <span>₹{subtotal.toFixed(2)}</span>
                     </div>
+
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Total GST</span>
                       <span>₹{gstAmount.toFixed(2)}</span>
                     </div>
-                    <div className="border-t pt-3 flex justify-between font-medium text-base">
+
+                    {invoiceItems.length > 0 && (
+                      <div className="flex flex-col gap-1.5">
+                        <span className="text-xs text-muted-foreground">
+                          Discount on invoice
+                        </span>
+
+                        <div className="flex gap-2">
+                          <Select
+                            value={discountType}
+                            onValueChange={setDiscountType}
+                          >
+                            <SelectTrigger className="w-22.5 h-8! text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="PERCENT">%</SelectItem>
+                              <SelectItem value="FLAT">₹</SelectItem>
+                            </SelectContent>
+                          </Select>
+
+                          <Input
+                            type="number"
+                            min={0}
+                            max={maxDiscount}
+                            value={discountValue === 0 ? "" : discountValue}
+                            onChange={(e) => {
+                              const raw = Number(e.target.value);
+                              if (isNaN(raw)) return;
+
+                              const clamped = Math.min(
+                                Math.max(raw, 0),
+                                maxDiscount,
+                              );
+                              setDiscountValue(clamped);
+                            }}
+                            className="h-8 text-xs"
+                            placeholder={
+                              discountType === "PERCENT" ? "0–100" : "0"
+                            }
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {discountAmount > 0 && (
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">
+                          Discount
+                          {discountType === "PERCENT"
+                            ? ` (${discountValue}%)`
+                            : ""}
+                        </span>
+                        <span className="text-destructive">
+                          −₹{discountAmount.toFixed(2)}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="border-t-[0.5px] pt-3 flex justify-between font-medium text-base">
                       <span>Total Amount</span>
                       <span>₹{total.toFixed(2)}</span>
                     </div>
@@ -538,6 +629,7 @@ export default function CreateInvoicePage() {
                     >
                       {creating ? "Creating..." : "Create Invoice"}
                     </Button>
+
                     <Button
                       variant="outline"
                       onClick={() => router.push("/dashboard")}

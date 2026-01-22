@@ -73,6 +73,11 @@ export async function GET(req) {
     const supplierStateCode = GST_STATE_CODES[userDoc.state] || "—";
     const customerStateCode = GST_STATE_CODES[customer.state] || "—";
 
+    const hasDiscount = invoice.discountAmount > 0;
+    const discountType = invoice.discountType || "PERCENT";
+    const discountValue = invoice.discountValue || 0;
+    const discountAmount = invoice.discountAmount || 0;
+
     const generateInvoiceHTML = (copyType) => `
 <!DOCTYPE html>
 <html>
@@ -80,46 +85,229 @@ export async function GET(req) {
   <meta charset="UTF-8">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; padding: 15px; }
-    .invoice { max-width: 800px; margin: 0 auto; border: 1px solid #d1d5db; page-break-after: ${pdfType === "both" ? "always" : "auto"}; }
+    
+    @page {
+      size: A4;
+      margin: 0;
+    }
+    
+    html, body { 
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+    }
+    
+    .invoice { 
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0;
+      padding: 0;
+      page-break-after: ${pdfType === "both" ? "always" : "auto"}; 
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+    }
     .invoice:last-child { page-break-after: auto; }
-    .header { border-bottom: 1px solid #d1d5db; padding: 20px 24px; display: flex; justify-content: space-between; }
-    .header h1 { font-size: 24px; margin-bottom: 4px; }
-    .header p { color: #4b5563; font-size: 12px; }
-    .info-section { display: flex; border-bottom: 1px solid #d1d5db; }
-    .info-box { flex: 1; padding: 20px 24px; }
+    
+    @media print {
+      html, body {
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        padding: 0;
+      }
+      .invoice {
+        margin: 0;
+        padding: 0;
+      }
+      @page {
+        margin: 0;
+      }
+    }
+    
+    /* Header */
+    .header { 
+      border-bottom: 1px solid #d1d5db; 
+      padding: 18px 24px; 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: flex-start;
+      flex-shrink: 0;
+    }
+    .header h1 { font-size: 22px; margin-bottom: 3px; color: #000; font-weight: bold; }
+    .header p { color: #4b5563; font-size: 10px; margin-top: 2px; }
+    .header-right { text-align: right; }
+    .header-right .invoice-number { font-weight: 600; font-size: 14px; color: #000; margin-bottom: 2px; }
+    .header-right .invoice-date { color: #4b5563; font-size: 10px; }
+    
+    /* Info Section */
+    .info-section { 
+      display: flex; 
+      border-bottom: 1px solid #d1d5db;
+      flex-shrink: 0;
+    }
+    .info-box { flex: 1; padding: 16px 24px; }
     .info-box:first-child { border-right: 1px solid #d1d5db; }
-    .info-box h3 { font-size: 10px; color: #6b7280; margin-bottom: 10px; text-transform: uppercase; font-weight: bold; letter-spacing: 0.05em; }
-    .info-box .company-name { font-size: 15px; font-weight: bold; margin-bottom: 3px; color: #000; }
-    .info-box p { font-size: 12px; margin: 2px 0; color: #374151; line-height: 1.4; }
+    .info-box h3 { font-size: 9px; color: #6b7280; margin-bottom: 10px; text-transform: uppercase; font-weight: bold; letter-spacing: 0.05em; }
+    .info-box .company-name { font-size: 13px; font-weight: bold; margin-bottom: 3px; color: #000; line-height: 1.3; }
+    .info-box .address { font-size: 10px; color: #374151; line-height: 1.4; margin-bottom: 3px; }
+    .info-box .state-info { font-size: 10px; color: #374151; margin: 2px 0; }
     .info-box .details { margin-top: 12px; }
-    .info-box .details p { font-size: 12px; margin: 2px 0; }
-    .info-box .details span { font-weight: 500; }
+    .info-box .details p { font-size: 10px; margin: 2px 0; color: #374151; }
+    .info-box .details span { font-weight: 500; color: #000; }
+    
+    /* Table Container */
+    .table-container { 
+      padding: 16px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Table Styles */
     table { width: 100%; border-collapse: collapse; margin: 0; }
     thead { background: #f3f4f6; }
-    th { padding: 10px 6px; text-align: left; font-size: 11px; border-bottom: 1px solid #d1d5db; font-weight: 600; color: #000; }
+    th { 
+      padding: 8px 6px; 
+      text-align: left; 
+      font-size: 9px; 
+      border-bottom: 1px solid #d1d5db; 
+      font-weight: 600; 
+      color: #000;
+      white-space: nowrap;
+    }
     th.center { text-align: center; }
     th.right { text-align: right; }
-    td { padding: 8px 6px; font-size: 11px; border-bottom: 1px solid #e5e7eb; word-wrap: break-word; word-break: break-word; }
+    
+    td { 
+      padding: 7px 6px; 
+      font-size: 9px; 
+      border-bottom: 1px solid #e5e7eb; 
+      color: #374151;
+      vertical-align: top;
+    }
     td.center { text-align: center; }
     td.right { text-align: right; }
+    td.product-name { 
+      color: #111827; 
+      font-weight: 400;
+      max-width: 220px; 
+      word-wrap: break-word; 
+      word-break: break-word;
+      line-height: 1.3;
+    }
+    td.amount { font-weight: 500; color: #000; }
+    
     tbody tr:hover { background: #f9fafb; }
-    .table-container { padding: 20px 24px; }
-    .summary { margin-top: 30px; border: 1px solid #d1d5db; border-radius: 8px; overflow: hidden; }
-    .summary-header { background: #f3f4f6; padding: 10px 20px; font-weight: 600; border-bottom: 1px solid #d1d5db; color: #000; font-size: 13px; }
-    .summary-body { padding: 18px 20px; }
-    .summary-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 12px; color: #374151; }
-    .summary-row span:last-child { font-weight: 500; }
-    .summary-row.total { border-top: 1px solid #d1d5db; margin-top: 8px; padding-top: 10px; font-weight: bold; font-size: 14px; color: #000; }
-    .amount-words { margin-top: 18px; font-size: 12px; color: #374151; font-style: italic; }
+    
+    /* Discount Row */
+    tr.discount-row { border-top: 1px solid #d1d5db; }
+    tr.discount-row td { 
+      padding-top: 10px; 
+      padding-bottom: 10px;
+      font-weight: 500;
+    }
+    tr.discount-row td.discount-label { color: #374151; }
+    tr.discount-row td.discount-amount { color: #dc2626; font-weight: 500; }
+    
+    /* Summary Box */
+    .summary { 
+      margin-top: 20px; 
+      border: 1px solid #d1d5db; 
+      border-radius: 6px; 
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .summary-header { 
+      background: #f3f4f6; 
+      padding: 10px 20px; 
+      font-weight: 600; 
+      border-bottom: 1px solid #d1d5db; 
+      color: #000; 
+      font-size: 11px; 
+    }
+    .summary-body { padding: 14px 20px; }
+    .summary-row { 
+      display: flex; 
+      justify-content: space-between; 
+      padding: 4px 0; 
+      font-size: 10px; 
+      color: #374151; 
+    }
+    .summary-row span:last-child { font-weight: 500; color: #000; }
+    .summary-row.discount-summary { color: #dc2626; }
+    .summary-row.discount-summary span { color: #dc2626; }
+    .summary-row.discount-summary span:last-child { font-weight: 500; }
+    .summary-row.total { 
+      border-top: 0.5px solid #d1d5db; 
+      margin-top: 8px; 
+      padding-top: 10px; 
+      font-weight: bold; 
+      font-size: 12px; 
+      color: #000; 
+    }
+    
+    /* Amount in Words */
+    .amount-words { 
+      margin-top: 14px; 
+      font-size: 10px; 
+      color: #374151; 
+      font-style: italic; 
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
     .amount-words span { font-weight: 600; color: #000; font-style: normal; }
-    .footer { border-top: 1px solid #d1d5db; padding: 18px 24px; background: #f9fafb; display: flex; justify-content: space-between; }
-    .footer h4 { font-size: 13px; margin-bottom: 6px; font-weight: 600; color: #000; }
-    .footer p { font-size: 12px; margin: 2px 0; color: #374151; }
-    .footer .footer-left p span { font-weight: 500; }
-    .footer-right { text-align: right; padding-top: 8px; }
+    
+    /* Footer */
+    .footer { 
+      border-top: 1px solid #d1d5db; 
+      padding: 14px 24px; 
+      background: #f9fafb; 
+      display: flex; 
+      justify-content: space-between;
+      flex-shrink: 0;
+      margin-top: auto;
+    }
+    .footer h4 { font-size: 11px; margin-bottom: 6px; font-weight: 600; color: #000; }
+    .footer p { font-size: 9px; margin: 2px 0; color: #374151; line-height: 1.4; }
+    .footer .footer-left p span { font-weight: 500; color: #000; }
+    .footer-right { text-align: left; padding-top: 2px; max-width: 320px; }
     .footer-right p:first-child { font-weight: 500; color: #1f2937; }
     .footer-right p:last-child { margin-top: 3px; color: #4b5563; }
+    
+    /* Signature Section */
+    .signature-section {
+      padding: 16px 24px;
+      border-top: 1px solid #d1d5db;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+    .signature-left p {
+      font-size: 11px;
+      font-weight: 600;
+      color: #000;
+    }
+    .signature-right {
+      text-align: right;
+    }
+    .signature-space {
+      height: 50px;
+      width: 140px;
+    }
+    .signature-right p {
+      font-size: 9px;
+      color: #6b7280;
+      margin-top: 6px;
+    }
   </style>
 </head>
 <body>
@@ -129,9 +317,9 @@ export async function GET(req) {
         <h1>TAX INVOICE</h1>
         <p>GST Invoice under GST Act${copyType ? ` (${copyType.toUpperCase()})` : ""}</p>
       </div>
-      <div style="text-align: right;">
-        <p style="font-weight: 600; font-size: 16px; color: #000;">${invoice.invoiceNumber}</p>
-        <p style="color: #4b5563; font-size: 12px;">Date: ${new Date(invoice.$createdAt).toLocaleDateString("en-IN")}</p>
+      <div class="header-right">
+        <div class="invoice-number">${invoice.invoiceNumber}</div>
+        <div class="invoice-date">Date: ${new Date(invoice.$createdAt).toLocaleDateString("en-IN")}</div>
       </div>
     </div>
 
@@ -139,9 +327,9 @@ export async function GET(req) {
       <div class="info-box">
         <h3>FROM (SUPPLIER)</h3>
         <div class="company-name">${userDoc.businessName}</div>
-        <p>${userDoc.address || "—"}</p>
-        <p>State: ${userDoc.state}</p>
-        <p>Code: ${supplierStateCode}</p>
+        <div class="address">${userDoc.address || "—"}</div>
+        <div class="state-info">State: ${userDoc.state}</div>
+        <div class="state-info">Code: ${supplierStateCode}</div>
         <div class="details">
           <p><span>GSTIN:</span> ${userDoc.gstin}</p>
           <p><span>PAN:</span> ${userDoc.pan || "—"}</p>
@@ -151,9 +339,9 @@ export async function GET(req) {
       <div class="info-box">
         <h3>TO (BILL TO)</h3>
         <div class="company-name">${customer.name}</div>
-        <p>${customer.address || "—"}</p>
-        <p>State: ${customer.state}</p>
-        <p>Code: ${customerStateCode}</p>
+        <div class="address">${customer.address || "—"}</div>
+        <div class="state-info">State: ${customer.state}</div>
+        <div class="state-info">Code: ${customerStateCode}</div>
         <div class="details">
           <p><span>GSTIN:</span> ${customer.gstin || "Unregistered"}</p>
           <p><span>PAN:</span> ${customer.pan || "—"}</p>
@@ -166,13 +354,13 @@ export async function GET(req) {
       <table>
         <thead>
           <tr>
-            <th>Description of Goods</th>
-            <th class="center" style="width:96px;">HSN/SAC</th>
-            <th class="center" style="width:60px;">Qty</th>
-            <th class="center" style="width:60px;">Unit</th>
-            <th class="right" style="width:96px;">Rate (₹)</th>
-            <th class="center" style="width:60px;">GST %</th>
-            <th class="right" style="width:120px;">Amount (₹)</th>
+            <th style="width: 35%;">Description of Goods</th>
+            <th class="center" style="width: 12%;">HSN/SAC</th>
+            <th class="center" style="width: 8%;">Qty</th>
+            <th class="center" style="width: 8%;">Unit</th>
+            <th class="right" style="width: 12%;">Rate (₹)</th>
+            <th class="center" style="width: 10%;">GST %</th>
+            <th class="right" style="width: 15%;">Amount (₹)</th>
           </tr>
         </thead>
         <tbody>
@@ -180,17 +368,31 @@ export async function GET(req) {
             .map(
               (item) => `
             <tr>
-              <td style="color:#111827;max-width:340px;word-break:break-word;word-wrap:break-word;overflow-wrap:break-word;">${item.productName}</td>
-              <td class="center" style="color: #374151;">${item.productHsn || "—"}</td>
-              <td class="center" style="color: #374151;">${item.quantity}</td>
-              <td class="center" style="color: #374151; font-weight: 500;">${item.unit}</td>
-              <td class="right" style="color: #374151;">₹${Number(item.price).toFixed(2)}</td>
-              <td class="center" style="color: #374151;">${item.gstRate}%</td>
-              <td class="right" style="font-weight: 500; color: #000;">₹${Number(item.total).toFixed(2)}</td>
+              <td class="product-name">${item.productName}</td>
+              <td class="center">${item.productHsn || "—"}</td>
+              <td class="center">${item.quantity}</td>
+              <td class="center" style="font-weight: 500;">${item.unit}</td>
+              <td class="right">₹${Number(item.price).toFixed(2)}</td>
+              <td class="center">${item.gstRate}%</td>
+              <td class="right amount">₹${Number(item.total).toFixed(2)}</td>
             </tr>
           `,
             )
             .join("")}
+          ${
+            hasDiscount
+              ? `
+            <tr class="discount-row">
+              <td colspan="6" class="right discount-label">
+                Discount ${discountType === "PERCENT" ? `(${discountValue}%)` : "(Flat)"}
+              </td>
+              <td class="right discount-amount">
+                −₹${discountAmount.toFixed(2)}
+              </td>
+            </tr>
+          `
+              : ""
+          }
         </tbody>
       </table>
 
@@ -215,6 +417,16 @@ export async function GET(req) {
         `
               : ""
           }
+          ${
+            hasDiscount
+              ? `
+          <div class="summary-row discount-summary">
+            <span>Discount ${discountType === "PERCENT" ? `(${discountValue}%)` : "(Flat)"}</span>
+            <span>−₹${discountAmount.toFixed(2)}</span>
+          </div>
+        `
+              : ""
+          }
           <div class="summary-row total">
             <span>Total Amount</span>
             <span>₹${(invoice.totalAmount || 0).toFixed(2)}</span>
@@ -235,23 +447,23 @@ export async function GET(req) {
         <p><span>IFSC:</span> ${userDoc.bankIfsc || "—"}</p>
       </div>
       <div class="footer-right">
-        <p>Thank you for your business!</p>
-        <p>This is a computer-generated invoice and does not require signature.</p>
+        <h4>Terms & Conditions</h4>
+        <p style="margin-bottom: 4px;">i. Goods once sold will not be taken back or exchanged.</p>
+        <p style="margin-bottom: 4px;">ii. Subject to ${userDoc.state} jurisdiction only.</p>
+        <p style="margin-bottom: 4px;">iii. E. & O.E. (Errors and Omissions Excepted).</p>
+        <p style="font-size: 9px; color: #6b7280; margin-top: 6px;">This is a computer-generated invoice and does not require signature.</p>
       </div>
     </div>
-     <div style="padding: 24px; border-top: 1px solid #d1d5db; display: flex; justify-content: space-between;">
-      <div>
-        <p style="font-size: 13px; font-weight: 600; color: #000;">
-          For ${userDoc.businessName}
-        </p>
+
+    <div class="signature-section">
+      <div class="signature-left">
+        <p>For ${userDoc.businessName}</p>
       </div>
-      <div style="text-align: right;">
-        <div style="height: 60px;"></div>
-          <p style="font-size: 12px; color: #6b7280; margin-top: 8px;">
-            Authorized Signatory
-          </p>
-        </div>
+      <div class="signature-right">
+        <div class="signature-space"></div>
+        <p>Authorized Signatory</p>
       </div>
+    </div>
   </div>
 </body>
 </html>
@@ -273,7 +485,8 @@ export async function GET(req) {
     const pdfBuffer = await page.pdf({
       format: "A4",
       printBackground: true,
-      margin: { top: "10mm", bottom: "10mm", left: "10mm", right: "10mm" },
+      margin: { top: "0mm", bottom: "0mm", left: "0mm", right: "0mm" },
+      preferCSSPageSize: true,
     });
 
     await browser.close();

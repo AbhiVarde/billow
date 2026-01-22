@@ -180,11 +180,37 @@ export default function SetupPage() {
       <main className="flex-1 pt-14">
         <section className="py-8">
           <Container>
-            <div className="flex items-center justify-between mb-1">
-              <h1 className="text-[22px] font-medium">
-                {businessData ? "Business Profile" : "Business Setup"}
-              </h1>
-              <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-1">
+              {businessData && userDoc?.isBusinessSetupComplete && (
+                <Button
+                  variant="ghost"
+                  onClick={() => router.push("/dashboard")}
+                  className="gap-2 h-8 self-start sm:hidden"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to Dashboard
+                </Button>
+              )}
+
+              <div className="flex items-center justify-between sm:flex-1">
+                <h1 className="text-[22px] font-medium">
+                  {businessData ? "Business Profile" : "Business Setup"}
+                </h1>
+
+                {businessData && !isEditing && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setIsEditing(true)}
+                    className="h-8 gap-1.5 sm:hidden"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    <span className="text-[14px]">Edit</span>
+                  </Button>
+                )}
+              </div>
+
+              <div className="hidden sm:flex items-center gap-2">
                 {businessData && userDoc?.isBusinessSetupComplete && (
                   <Button
                     variant="ghost"
@@ -195,6 +221,7 @@ export default function SetupPage() {
                     Back to Dashboard
                   </Button>
                 )}
+
                 {businessData && !isEditing && (
                   <Button
                     variant="ghost"
