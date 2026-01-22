@@ -181,11 +181,25 @@ export default function CreateInvoicePage() {
     return { subtotal, gstAmount, total };
   };
 
-  const generateInvoiceNumber = () => {
-    const timestamp = Date.now();
-    const random = Math.floor(Math.random() * 1000);
-    return `INV-${timestamp}-${random}`;
-  };
+  function generateInvoiceNumber({
+    prefix = "BIL",
+    sequence,
+    date = new Date(),
+  } = {}) {
+    if (!Number.isInteger(sequence) || sequence <= 0) {
+      throw new Error("Valid sequence number is required");
+    }
+
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+
+    const fy =
+      month >= 4
+        ? `${String(year).slice(-2)}-${String(year + 1).slice(-2)}`
+        : `${String(year - 1).slice(-2)}-${String(year).slice(-2)}`;
+
+    return `${prefix}/${fy}/${String(sequence).padStart(3, "0")}`;
+  }
 
   const handleCreateInvoice = async () => {
     if (!selectedCustomerId) {
@@ -216,7 +230,9 @@ export default function CreateInvoicePage() {
     setCreating(true);
     try {
       const { subtotal, gstAmount, total } = calculateTotals();
-      const invoiceNumber = generateInvoiceNumber();
+      const invoiceNumber = generateInvoiceNumber({
+        sequence: invoices.length + 1,
+      });
 
       const invoice = await databases.createDocument(
         DATABASE_ID,
