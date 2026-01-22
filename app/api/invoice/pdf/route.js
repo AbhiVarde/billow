@@ -100,7 +100,7 @@ export async function GET(req) {
     th { padding: 10px 6px; text-align: left; font-size: 11px; border-bottom: 1px solid #d1d5db; font-weight: 600; color: #000; }
     th.center { text-align: center; }
     th.right { text-align: right; }
-    td { padding: 10px 6px; font-size: 12px; border-bottom: 1px solid #e5e7eb; word-wrap: break-word; word-break: break-word; }
+    td { padding: 8px 6px; font-size: 11px; border-bottom: 1px solid #e5e7eb; word-wrap: break-word; word-break: break-word; }
     td.center { text-align: center; }
     td.right { text-align: right; }
     tbody tr:hover { background: #f9fafb; }
@@ -167,11 +167,12 @@ export async function GET(req) {
         <thead>
           <tr>
             <th>Description of Goods</th>
-            <th class="center" style="width: 112px;">HSN/SAC</th>
-            <th class="center" style="width: 80px;">Qty</th>
-            <th class="center" style="width: 80px;">Unit</th>
-            <th class="right" style="width: 112px;">Rate (₹)</th>
-            <th class="right" style="width: 128px;">Amount (₹)</th>
+            <th class="center" style="width:96px;">HSN/SAC</th>
+            <th class="center" style="width:60px;">Qty</th>
+            <th class="center" style="width:60px;">Unit</th>
+            <th class="right" style="width:96px;">Rate (₹)</th>
+            <th class="center" style="width:60px;">GST %</th>
+            <th class="right" style="width:120px;">Amount (₹)</th>
           </tr>
         </thead>
         <tbody>
@@ -179,11 +180,12 @@ export async function GET(req) {
             .map(
               (item) => `
             <tr>
-              <td style="color: #111827;">${item.productName}</td>
+              <td style="color:#111827;max-width:340px;word-break:break-word;word-wrap:break-word;overflow-wrap:break-word;">${item.productName}</td>
               <td class="center" style="color: #374151;">${item.productHsn || "—"}</td>
               <td class="center" style="color: #374151;">${item.quantity}</td>
               <td class="center" style="color: #374151; font-weight: 500;">${item.unit}</td>
               <td class="right" style="color: #374151;">₹${Number(item.price).toFixed(2)}</td>
+              <td class="center" style="color: #374151;">${item.gstRate}%</td>
               <td class="right" style="font-weight: 500; color: #000;">₹${Number(item.total).toFixed(2)}</td>
             </tr>
           `,
@@ -238,15 +240,18 @@ export async function GET(req) {
       </div>
     </div>
      <div style="padding: 24px; border-top: 1px solid #d1d5db; display: flex; justify-content: space-between;">
-      <div style="text-align: center; min-width: 200px;">
-        <div style="height: 60px;"></div>
-        <p style="font-size: 12px; color: #6b7280; margin-top: 8px;">Prepared By</p>
+      <div>
+        <p style="font-size: 13px; font-weight: 600; color: #000;">
+          For ${userDoc.businessName}
+        </p>
       </div>
-      <div style="text-align: center; min-width: 200px;">
+      <div style="text-align: right;">
         <div style="height: 60px;"></div>
-        <p style="font-size: 12px; color: #6b7280; margin-top: 8px;">Authorized Signatory</p>
+          <p style="font-size: 12px; color: #6b7280; margin-top: 8px;">
+            Authorized Signatory
+          </p>
+        </div>
       </div>
-    </div>
   </div>
 </body>
 </html>

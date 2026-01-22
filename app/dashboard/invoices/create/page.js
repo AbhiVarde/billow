@@ -340,7 +340,7 @@ export default function CreateInvoicePage() {
             )}
 
             <div className="grid gap-6 lg:grid-cols-3">
-              <div className="lg:col-span-2 space-y-6">
+              <div className="lg:col-span-2 space-y-6 min-w-0">
                 <div className="bg-card rounded-lg p-6 space-y-4">
                   <div className="space-y-2">
                     <Label>Select Customer</Label>
@@ -444,7 +444,7 @@ export default function CreateInvoicePage() {
                   </div>
 
                   {invoiceItems.length > 0 && (
-                    <div className="border rounded-lg overflow-hidden mt-4">
+                    <div className="bg-card rounded-lg overflow-x-auto mt-4">
                       <Table>
                         <TableHeader>
                           <TableRow>
@@ -478,7 +478,7 @@ export default function CreateInvoicePage() {
                                       e.target.value,
                                     )
                                   }
-                                  className="w-16 h-8 text-center mx-auto"
+                                  className="w-14 h-8 text-center mx-auto min-w-0"
                                 />
                               </TableCell>
                               <TableCell className="text-right">

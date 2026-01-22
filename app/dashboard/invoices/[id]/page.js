@@ -308,25 +308,28 @@ export default function InvoiceViewPage() {
               </div>
 
               <div className="px-4 sm:px-8 py-6 sm:py-8 overflow-x-auto">
-                <table className="w-full text-sm border-collapse min-w-150">
+                <table className="w-full text-xs sm:text-sm border-collapse min-w-full">
                   <thead>
                     <tr className="border-b border-gray-300 bg-gray-100">
-                      <th className="text-left py-3 px-2 font-semibold text-black">
+                      <th className="text-left py-2 px-2 font-semibold">
                         Description of Goods
                       </th>
-                      <th className="text-center py-3 px-2 font-semibold w-28">
+                      <th className="text-center py-2 px-2 font-semibold w-24">
                         HSN/SAC
                       </th>
-                      <th className="text-center py-3 px-2 font-semibold w-20">
+                      <th className="text-center py-2 px-2 font-semibold w-15">
                         Qty
                       </th>
-                      <th className="text-center py-3 px-2 font-semibold w-20">
+                      <th className="text-center py-2 px-2 font-semibold w-15">
                         Unit
                       </th>
-                      <th className="text-right py-3 px-2 font-semibold w-28">
+                      <th className="text-right py-2 px-2 font-semibold w-24">
                         Rate (₹)
                       </th>
-                      <th className="text-right py-3 px-2 font-semibold w-32">
+                      <th className="text-center py-2 px-2 font-semibold w-15">
+                        GST %
+                      </th>
+                      <th className="text-right py-2 px-2 font-semibold w-30">
                         Amount (₹)
                       </th>
                     </tr>
@@ -337,22 +340,31 @@ export default function InvoiceViewPage() {
                         key={index}
                         className="border-b border-gray-200 hover:bg-gray-50"
                       >
-                        <td className="py-3 px-2 text-gray-900 wrap-break-word">
+                        <td className="py-2 px-2 text-gray-900 wrap-break-word break-all max-w-85 text-xs sm:text-sm leading-snug">
                           {item.productName}
                         </td>
-                        <td className="text-center py-3 px-2 text-gray-700">
+
+                        <td className="text-center py-2 px-2 text-gray-700">
                           {item.productHsn || "—"}
                         </td>
-                        <td className="text-center py-3 px-2 text-gray-700">
+
+                        <td className="text-center py-2 px-2 text-gray-700">
                           {item.quantity}
                         </td>
-                        <td className="text-center py-3 px-2 text-gray-700 font-medium">
+
+                        <td className="text-center py-2 px-2 text-gray-700 font-medium">
                           {item.unit}
                         </td>
-                        <td className="text-right py-3 px-2 text-gray-700">
+
+                        <td className="text-right py-2 px-2 text-gray-700">
                           ₹{Number(item.price).toFixed(2)}
                         </td>
-                        <td className="text-right py-3 px-2 font-medium text-black">
+
+                        <td className="text-center py-2 px-2 text-gray-700">
+                          {item.gstRate}%
+                        </td>
+
+                        <td className="text-right py-2 px-2 font-medium text-black">
                           ₹{Number(item.total).toFixed(2)}
                         </td>
                       </tr>
@@ -443,12 +455,14 @@ export default function InvoiceViewPage() {
                 </div>
               </div>
 
-              <div className="border-t border-gray-300 px-4 sm:px-8 py-6 flex flex-col sm:flex-row justify-between gap-8">
-                <div className="text-center min-w-50">
-                  <div className="h-16"></div>
-                  <p className="text-xs text-gray-500 mt-2">Prepared By</p>
+              <div className="border-t border-gray-300 px-4 sm:px-8 py-6 flex justify-between">
+                <div className="text-left">
+                  <p className="text-sm font-medium text-black">
+                    For {userDoc.businessName}
+                  </p>
                 </div>
-                <div className="text-center min-w-50">
+
+                <div className="text-right">
                   <div className="h-16"></div>
                   <p className="text-xs text-gray-500 mt-2">
                     Authorized Signatory
