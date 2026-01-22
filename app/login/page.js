@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Container } from "@/components/container";
@@ -10,38 +10,56 @@ import { account, databases, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite";
 import { toast } from "sonner";
 import { Query } from "appwrite";
 
-function LoginContent() {
+export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   useEffect(() => {
-    // Check if user just came back from OAuth
-    const hasOAuthParams =
-      searchParams.toString().includes("userId") ||
-      searchParams.toString().includes("secret");
+    handleOAuthCallback();
+  }, []);
 
-    if (hasOAuthParams) {
-      toast.info("Completing sign in...", { duration: 2000 });
-      // On mobile, wait longer for cookies to be set
-      const delay = 3000;
-      setTimeout(() => {
+  const handleOAuthCallback = async () => {
+    const params = new URLSearchParams(window.location.search);
+    const userId = params.get("userId");
+    const secret = params.get("secret");
+
+    // If OAuth callback with userId and secret
+    if (userId && secret) {
+      try {
+        toast.loading("Completing sign in...", { id: "oauth" });
+
+        // Create session from OAuth callback
+        await account.createSession(userId, secret);
+
+        toast.success("Logged in!", { id: "oauth" });
+
+        // Clear URL parameters
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname,
+        );
+
+        // Check setup status and redirect
         checkAuthAndRedirect();
-      }, delay);
+      } catch (error) {
+        console.error("OAuth error:", error);
+        toast.error("Login failed", {
+          id: "oauth",
+          description: error.message,
+        });
+        setChecking(false);
+      }
     } else {
-      // Regular check with no delay
+      // Regular page load - check if already logged in
       checkAuthAndRedirect();
     }
-  }, [searchParams]);
+  };
 
   const checkAuthAndRedirect = async () => {
     try {
-      toast.loading("Checking authentication...", { id: "auth-check" });
-
       const userData = await account.get();
-
-      toast.success("Authenticated! Loading profile...", { id: "auth-check" });
 
       const userDocs = await databases.listDocuments(
         DATABASE_ID,
@@ -53,32 +71,25 @@ function LoginContent() {
         userDocs.documents.length === 0 ||
         !userDocs.documents[0].isBusinessSetupComplete
       ) {
-        toast.success("Redirecting to setup...", { id: "auth-check" });
         router.push("/setup");
       } else {
-        toast.success("Welcome back!", { id: "auth-check" });
         router.push("/dashboard");
       }
     } catch (error) {
-      console.log("User not authenticated", error);
-      toast.error("Session not found - Cookie blocked?", {
-        id: "auth-check",
-        description: error.message,
-        duration: 5000,
-      });
+      console.log("User not authenticated");
       setChecking(false);
     }
   };
 
   const handleGoogleLogin = async () => {
     setLoading(true);
-    toast.loading("Connecting to Google...");
-
     try {
       const successUrl = `${process.env.NEXT_PUBLIC_APP_URL}/login`;
       const failureUrl = `${process.env.NEXT_PUBLIC_APP_URL}/login`;
 
-      await account.createOAuth2Session("google", successUrl, failureUrl);
+      // Changed: Use createOAuth2Token instead of createOAuth2Session
+      // This works on mobile by returning userId and secret in URL
+      await account.createOAuth2Token("google", successUrl, failureUrl);
     } catch (err) {
       console.error("Google login error:", err);
       toast.error("Login failed", {
@@ -169,19 +180,5 @@ function LoginContent() {
 
       <Footer />
     </div>
-  );
-}
-
-export default function LoginPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="flex items-center justify-center min-h-screen">
-          <p className="text-[14px] text-muted-foreground">Loading...</p>
-        </div>
-      }
-    >
-      <LoginContent />
-    </Suspense>
   );
 }
