@@ -9,11 +9,13 @@ import { Button } from "@/components/ui/button";
 import { account, databases, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite";
 import { toast } from "sonner";
 import { Query } from "appwrite";
+import { useAuth } from "@/contexts/auth-context";
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const router = useRouter();
+  const { refreshAuth } = useAuth();
 
   useEffect(() => {
     handleOAuthCallback();
@@ -37,6 +39,8 @@ export default function LoginPage() {
           document.title,
           window.location.pathname,
         );
+
+        await refreshAuth();
 
         await checkAuthAndRedirect();
       } catch (error) {

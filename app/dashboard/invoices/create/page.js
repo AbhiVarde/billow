@@ -33,7 +33,7 @@ import { GST_STATE_CODES, PLAN_LIMITS } from "@/app/contants";
 import { toast } from "sonner";
 
 export default function CreateInvoicePage() {
-  const { user, userDoc } = useAuth();
+  const { user, userDoc, loading: authLoading } = useAuth();
 
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
@@ -48,10 +48,14 @@ export default function CreateInvoicePage() {
   const [quantity, setQuantity] = useState("1");
 
   useEffect(() => {
+    if (authLoading) return;
+
     if (user) {
       loadData();
+    } else {
+      router.replace("/login");
     }
-  }, [user, userDoc]);
+  }, [user, userDoc, authLoading, router]);
 
   const loadData = async () => {
     if (!user) return;
@@ -256,7 +260,7 @@ export default function CreateInvoicePage() {
     }
   };
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <p className="text-[14px] text-muted-foreground">Loading...</p>

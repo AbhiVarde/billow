@@ -28,6 +28,8 @@ export function AuthProvider({ children }) {
 
       if (userDocs.documents.length > 0) {
         setUserDoc(userDocs.documents[0]);
+      } else {
+        setUserDoc(null);
       }
     } catch (error) {
       setUser(null);
@@ -37,8 +39,9 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const refreshAuth = () => {
-    checkAuth();
+  const refreshAuth = async () => {
+    setLoading(true);
+    await checkAuth();
   };
 
   return (

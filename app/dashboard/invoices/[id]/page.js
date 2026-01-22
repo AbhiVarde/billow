@@ -22,7 +22,7 @@ import { PRODUCT_UNITS, GST_STATE_CODES, numberToWords } from "@/app/contants";
 import { toast } from "sonner";
 
 export default function InvoiceViewPage() {
-  const { user, userDoc } = useAuth();
+  const { user, userDoc, loading: authLoading } = useAuth();
 
   const [invoice, setInvoice] = useState(null);
   const [customer, setCustomer] = useState(null);
@@ -35,10 +35,13 @@ export default function InvoiceViewPage() {
   const params = useParams();
 
   useEffect(() => {
+    if (authLoading) return;
     if (user) {
       loadInvoiceData();
+    } else {
+      router.replace("/login");
     }
-  }, [user, userDoc]);
+  }, [user, userDoc, authLoading, router]);
 
   const loadInvoiceData = async () => {
     if (!user) return;
@@ -149,7 +152,7 @@ export default function InvoiceViewPage() {
     }
   };
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <p className="text-[14px] text-muted-foreground">Loading...</p>

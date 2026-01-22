@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { account, databases, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite";
+import { databases, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Container } from "@/components/container";
@@ -25,7 +25,7 @@ import { ArrowLeft, Pencil } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 
 export default function SetupPage() {
-  const { user, refreshAuth } = useAuth();
+  const { user, userDoc, refreshAuth, loading: authLoading } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -48,14 +48,17 @@ export default function SetupPage() {
   });
 
   useEffect(() => {
+    if (authLoading) return;
+
     if (user) {
       loadBusinessData(user.$id);
     } else {
-      router.replace("/");
+      router.replace("/login");
     }
-  }, [user]);
+  }, [user, authLoading, router]);
 
   const loadBusinessData = async (userId) => {
+    setLoading(true);
     try {
       const response = await databases.listDocuments(
         DATABASE_ID,
@@ -140,12 +143,14 @@ export default function SetupPage() {
         toast.success("Business setup completed!");
       }
 
-      refreshAuth();
-      await loadBusinessData(user.$id);
+      await refreshAuth();
+
       setIsEditing(false);
 
       if (!businessData) {
-        router.push("/dashboard");
+        setTimeout(() => {
+          router.push("/dashboard");
+        }, 150);
       }
     } catch (err) {
       toast.error("Failed to save business details", {
@@ -156,7 +161,7 @@ export default function SetupPage() {
     }
   };
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <p className="text-[14px] text-muted-foreground">Loading...</p>
@@ -180,7 +185,7 @@ export default function SetupPage() {
                 {businessData ? "Business Profile" : "Business Setup"}
               </h1>
               <div className="flex items-center gap-2">
-                {businessData && (
+                {businessData && userDoc?.isBusinessSetupComplete && (
                   <Button
                     variant="ghost"
                     onClick={() => router.push("/dashboard")}

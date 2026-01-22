@@ -57,7 +57,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Pencil, Trash2, Plus, AlertCircle } from "lucide-react";
 
 export default function DashboardPage() {
-  const { user, userDoc } = useAuth();
+  const { user, userDoc, loading: authLoading } = useAuth();
 
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
@@ -96,10 +96,12 @@ export default function DashboardPage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    if (authLoading) return;
+
     if (user) {
       loadAllData();
     }
-  }, [user, userDoc]);
+  }, [user, userDoc, authLoading]);
 
   const loadAllData = async () => {
     if (!user) return;
@@ -109,6 +111,7 @@ export default function DashboardPage() {
       return;
     }
 
+    setLoading(true);
     try {
       const [customersRes, productsRes, invoicesRes] = await Promise.all([
         databases.listDocuments(DATABASE_ID, COLLECTIONS.CUSTOMERS, [
@@ -130,7 +133,7 @@ export default function DashboardPage() {
       setInvoices(invoicesRes.documents);
     } catch (err) {
       console.error("Error loading data:", err);
-      router.replace("/");
+      toast.error("Failed to load data");
     } finally {
       setLoading(false);
     }
@@ -597,7 +600,7 @@ export default function DashboardPage() {
     </Alert>
   );
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <p className="text-[14px] text-muted-foreground">Loading...</p>

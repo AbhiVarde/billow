@@ -33,6 +33,7 @@ export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const isDashboardPage = pathname === "/dashboard";
+  const isSetupPage = pathname === "/setup";
 
   const handleLogout = async () => {
     if (isLoggingOut) return;
@@ -166,14 +167,18 @@ export function Navbar() {
                       </DropdownMenuTrigger>
 
                       <DropdownMenuContent align="end" className="w-48">
-                        <DropdownMenuItem
-                          onClick={() => router.push("/setup")}
-                          disabled={isLoggingOut}
-                          className="cursor-pointer"
-                        >
-                          <User className="mr-2 h-4 w-4" />
-                          <span className="text-[13px]">Business Profile</span>
-                        </DropdownMenuItem>
+                        {!isSetupPage && (
+                          <DropdownMenuItem
+                            onClick={() => router.push("/setup")}
+                            disabled={isLoggingOut}
+                            className="cursor-pointer"
+                          >
+                            <User className="mr-2 h-4 w-4" />
+                            <span className="text-[13px]">
+                              Business Profile
+                            </span>
+                          </DropdownMenuItem>
+                        )}
 
                         {!isDashboardPage &&
                           userDoc?.isBusinessSetupComplete && (
