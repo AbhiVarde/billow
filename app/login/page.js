@@ -24,36 +24,31 @@ export default function LoginPage() {
     const userId = params.get("userId");
     const secret = params.get("secret");
 
-    // If OAuth callback with userId and secret
     if (userId && secret) {
       try {
-        toast.loading("Completing sign in...", { id: "oauth" });
+        toast.loading("Logging in…", { id: "auth" });
 
-        // Create session from OAuth callback
         await account.createSession(userId, secret);
 
-        toast.success("Logged in!", { id: "oauth" });
+        toast.success("Logged in successfully", { id: "auth" });
 
-        // Clear URL parameters
         window.history.replaceState(
           {},
           document.title,
           window.location.pathname,
         );
 
-        // Check setup status and redirect
-        checkAuthAndRedirect();
+        await checkAuthAndRedirect();
       } catch (error) {
         console.error("OAuth error:", error);
         toast.error("Login failed", {
-          id: "oauth",
-          description: error.message,
+          id: "auth",
+          description: error?.message || "Please try again",
         });
         setChecking(false);
       }
     } else {
-      // Regular page load - check if already logged in
-      checkAuthAndRedirect();
+      await checkAuthAndRedirect();
     }
   };
 
@@ -75,25 +70,21 @@ export default function LoginPage() {
       } else {
         router.push("/dashboard");
       }
-    } catch (error) {
-      console.log("User not authenticated");
+    } catch {
       setChecking(false);
     }
   };
 
   const handleGoogleLogin = async () => {
     setLoading(true);
-    try {
-      const successUrl = `${process.env.NEXT_PUBLIC_APP_URL}/login`;
-      const failureUrl = `${process.env.NEXT_PUBLIC_APP_URL}/login`;
 
-      // Changed: Use createOAuth2Token instead of createOAuth2Session
-      // This works on mobile by returning userId and secret in URL
-      await account.createOAuth2Token("google", successUrl, failureUrl);
-    } catch (err) {
-      console.error("Google login error:", err);
+    try {
+      const redirectUrl = `${process.env.NEXT_PUBLIC_APP_URL}/login`;
+      await account.createOAuth2Token("google", redirectUrl, redirectUrl);
+    } catch (error) {
+      console.error("Google login error:", error);
       toast.error("Login failed", {
-        description: err?.message || "Please try again",
+        description: error?.message || "Please try again",
       });
       setLoading(false);
     }
@@ -102,7 +93,7 @@ export default function LoginPage() {
   if (checking) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <p className="text-[14px] text-muted-foreground">Loading...</p>
+        <p className="text-[14px] text-muted-foreground">Loading…</p>
       </div>
     );
   }
@@ -121,7 +112,7 @@ export default function LoginPage() {
                     Welcome to Billow
                   </h1>
                   <p className="mt-2 text-[14px] text-muted-foreground">
-                    Sign in to create GST invoices easily.
+                    Sign in to create GST invoices effortlessly.
                   </p>
                 </div>
 
@@ -141,7 +132,6 @@ export default function LoginPage() {
                     items-center
                     justify-center
                     gap-3
-                    cursor-pointer
                   "
                 >
                   <svg
@@ -166,11 +156,11 @@ export default function LoginPage() {
                       d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                     />
                   </svg>
-                  {loading ? "Redirecting..." : "Continue with Google"}
+                  {loading ? "Redirecting…" : "Continue with Google"}
                 </Button>
 
                 <p className="mt-3 text-center text-[12px] text-muted-foreground">
-                  No passwords. Your data stays secure.
+                  No passwords. Secure sign-in with Google.
                 </p>
               </div>
             </div>

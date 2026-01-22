@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
+import { Query } from "appwrite";
 import { account, databases, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite";
+import { useAuth } from "@/contexts/auth-context";
+
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Container } from "@/components/container";
@@ -14,14 +17,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Query } from "appwrite";
-import { toast } from "sonner";
 import { Download, ArrowLeft } from "lucide-react";
 import { PRODUCT_UNITS, GST_STATE_CODES, numberToWords } from "@/app/contants";
+import { toast } from "sonner";
 
 export default function InvoiceViewPage() {
-  const [user, setUser] = useState(null);
-  const [userDoc, setUserDoc] = useState(null);
+  const { user, userDoc } = useAuth();
+
   const [invoice, setInvoice] = useState(null);
   const [customer, setCustomer] = useState(null);
   const [invoiceItems, setInvoiceItems] = useState([]);
@@ -33,31 +35,22 @@ export default function InvoiceViewPage() {
   const params = useParams();
 
   useEffect(() => {
-    loadInvoiceData();
-  }, []);
+    if (user) {
+      loadInvoiceData();
+    }
+  }, [user, userDoc]);
 
   const loadInvoiceData = async () => {
+    if (!user) return;
+
     try {
-      const userData = await account.get();
-      setUser(userData);
-
-      const userDocs = await databases.listDocuments(
-        DATABASE_ID,
-        COLLECTIONS.USERS,
-        [Query.equal("userId", userData.$id)],
-      );
-
-      if (userDocs.documents.length > 0) {
-        setUserDoc(userDocs.documents[0]);
-      }
-
       const invoiceDoc = await databases.getDocument(
         DATABASE_ID,
         COLLECTIONS.INVOICES,
         params.id,
       );
 
-      if (invoiceDoc.userId !== userData.$id) {
+      if (invoiceDoc.userId !== user.$id) {
         toast.error("Unauthorized access");
         router.push("/dashboard");
         return;

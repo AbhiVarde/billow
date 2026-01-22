@@ -17,6 +17,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/container";
 import { account } from "@/lib/appwrite";
+import { useAuth } from "@/contexts/auth-context";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +25,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function Navbar({ user = null, setUser }) {
+export function Navbar() {
+  const { user, userDoc, loading, setUser, setUserDoc } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -44,11 +46,13 @@ export function Navbar({ user = null, setUser }) {
       }
 
       setUser?.(null);
+      setUserDoc?.(null);
       toast.success("Logged out successfully");
 
       router.push("/");
     } catch (error) {
-      setUser?.(null);
+      setUser(null);
+      setUserDoc(null);
       router.push("/");
 
       toast.error("Session ended", {
@@ -110,6 +114,8 @@ export function Navbar({ user = null, setUser }) {
     return () => clearTimeout(t);
   }, [pathname]);
 
+  const showAuthUI = !loading;
+
   return (
     <header className="fixed top-0 left-0 z-50 w-full bg-background">
       <Container>
@@ -126,6 +132,7 @@ export function Navbar({ user = null, setUser }) {
             {[
               ["features", "Features"],
               ["how-it-works", "How it works"],
+              // ["pricing", "Pricing"],
               ["faqs", "FAQs"],
             ].map(([id, label]) => (
               <Link
@@ -140,71 +147,76 @@ export function Navbar({ user = null, setUser }) {
           </nav>
 
           <div className="flex items-center gap-3">
-            {user ? (
+            {showAuthUI && (
               <>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      disabled={isLoggingOut}
-                      className="flex items-center gap-1 transition hover:opacity-80
-                        [&[data-state=open]_svg]:rotate-180"
+                {user ? (
+                  <>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          disabled={isLoggingOut}
+                          className="flex items-center gap-1 transition hover:opacity-80
+                            [&[data-state=open]_svg]:rotate-180"
+                        >
+                          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground">
+                            {getInitials(user)}
+                          </div>
+                          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200" />
+                        </button>
+                      </DropdownMenuTrigger>
+
+                      <DropdownMenuContent align="end" className="w-48">
+                        <DropdownMenuItem
+                          onClick={() => router.push("/setup")}
+                          disabled={isLoggingOut}
+                          className="cursor-pointer"
+                        >
+                          <User className="mr-2 h-4 w-4" />
+                          <span className="text-[13px]">Business Profile</span>
+                        </DropdownMenuItem>
+
+                        {!isDashboardPage &&
+                          userDoc?.isBusinessSetupComplete && (
+                            <DropdownMenuItem
+                              onClick={() => router.push("/dashboard")}
+                              disabled={isLoggingOut}
+                              className="cursor-pointer"
+                            >
+                              <LayoutDashboard className="mr-2 h-4 w-4" />
+                              <span className="text-[13px]">Dashboard</span>
+                            </DropdownMenuItem>
+                          )}
+
+                        <DropdownMenuItem
+                          onClick={handleLogout}
+                          disabled={isLoggingOut}
+                          className="cursor-pointer text-destructive focus:text-destructive"
+                        >
+                          <LogOut className="mr-2 h-4 w-4" />
+                          <span className="text-[13px]">
+                            {isLoggingOut ? "Logging out..." : "Logout"}
+                          </span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+
+                    <div className="hidden md:block">
+                      <ThemeToggle />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      onClick={() => router.push("/login")}
+                      className="h-7 rounded-full bg-primary px-3 text-[13px] font-normal text-primary-foreground hover:bg-primary/90"
                     >
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground">
-                        {getInitials(user)}
-                      </div>
-                      <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200" />
-                    </button>
-                  </DropdownMenuTrigger>
-
-                  <DropdownMenuContent align="end" className="w-48">
-                    <DropdownMenuItem
-                      onClick={() => router.push("/setup")}
-                      disabled={isLoggingOut}
-                      className="cursor-pointer"
-                    >
-                      <User className="mr-2 h-4 w-4" />
-                      <span className="text-[13px]">Business Profile</span>
-                    </DropdownMenuItem>
-
-                    {!isDashboardPage && (
-                      <DropdownMenuItem
-                        onClick={() => router.push("/dashboard")}
-                        disabled={isLoggingOut}
-                        className="cursor-pointer"
-                      >
-                        <LayoutDashboard className="mr-2 h-4 w-4" />
-                        <span className="text-[13px]">Dashboard</span>
-                      </DropdownMenuItem>
-                    )}
-
-                    <DropdownMenuItem
-                      onClick={handleLogout}
-                      disabled={isLoggingOut}
-                      className="cursor-pointer text-destructive focus:text-destructive"
-                    >
-                      <LogOut className="mr-2 h-4 w-4" />
-                      <span className="text-[13px]">
-                        {isLoggingOut ? "Logging out..." : "Logout"}
-                      </span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
-                <div className="hidden md:block">
-                  <ThemeToggle />
-                </div>
-              </>
-            ) : (
-              <>
-                <Button
-                  onClick={() => router.push("/login")}
-                  className="h-7 rounded-full bg-primary px-3 text-[13px] font-normal text-primary-foreground hover:bg-primary/90"
-                >
-                  Login
-                </Button>
-                <div className="hidden md:block">
-                  <ThemeToggle />
-                </div>
+                      Login
+                    </Button>
+                    <div className="hidden md:block">
+                      <ThemeToggle />
+                    </div>
+                  </>
+                )}
               </>
             )}
 
@@ -230,6 +242,7 @@ export function Navbar({ user = null, setUser }) {
               {[
                 ["features", "Features"],
                 ["how-it-works", "How it works"],
+                // ["pricing", "Pricing"],
                 ["faqs", "FAQs"],
               ].map(([id, label]) => (
                 <Link

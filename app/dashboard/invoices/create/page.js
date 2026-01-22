@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { account, databases, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite";
+import { Query, ID } from "appwrite";
+import { useAuth } from "@/contexts/auth-context";
+
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Container } from "@/components/container";
@@ -25,14 +28,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Query, ID } from "appwrite";
-import { toast } from "sonner";
 import { Trash2, AlertCircle, ArrowLeft } from "lucide-react";
 import { GST_STATE_CODES, PLAN_LIMITS } from "@/app/contants";
+import { toast } from "sonner";
 
 export default function CreateInvoicePage() {
-  const [user, setUser] = useState(null);
-  const [userDoc, setUserDoc] = useState(null);
+  const { user, userDoc } = useAuth();
+
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
   const [invoices, setInvoices] = useState([]);
@@ -46,33 +48,24 @@ export default function CreateInvoicePage() {
   const [quantity, setQuantity] = useState("1");
 
   useEffect(() => {
-    loadData();
-  }, []);
+    if (user) {
+      loadData();
+    }
+  }, [user, userDoc]);
 
   const loadData = async () => {
+    if (!user) return;
+
     try {
-      const userData = await account.get();
-      setUser(userData);
-
-      const userDocs = await databases.listDocuments(
-        DATABASE_ID,
-        COLLECTIONS.USERS,
-        [Query.equal("userId", userData.$id)],
-      );
-
-      if (userDocs.documents.length > 0) {
-        setUserDoc(userDocs.documents[0]);
-      }
-
       const [customersRes, productsRes, invoicesRes] = await Promise.all([
         databases.listDocuments(DATABASE_ID, COLLECTIONS.CUSTOMERS, [
-          Query.equal("userId", userData.$id),
+          Query.equal("userId", user.$id),
         ]),
         databases.listDocuments(DATABASE_ID, COLLECTIONS.PRODUCTS, [
-          Query.equal("userId", userData.$id),
+          Query.equal("userId", user.$id),
         ]),
         databases.listDocuments(DATABASE_ID, COLLECTIONS.INVOICES, [
-          Query.equal("userId", userData.$id),
+          Query.equal("userId", user.$id),
         ]),
       ]);
 
@@ -84,7 +77,7 @@ export default function CreateInvoicePage() {
         setSelectedCustomerId(customersRes.documents[0].$id);
       }
 
-      const isPro = userDocs.documents[0]?.isPro || false;
+      const isPro = userDoc?.isPro || false;
       const limits = isPro ? PLAN_LIMITS.PRO : PLAN_LIMITS.FREE;
 
       if (invoicesRes.documents.length >= limits.invoices) {
@@ -100,7 +93,7 @@ export default function CreateInvoicePage() {
         return;
       }
     } catch (err) {
-      console.error("User not authenticated");
+      console.error("Error loading data:", err);
       router.replace("/");
     } finally {
       setLoading(false);
@@ -284,7 +277,7 @@ export default function CreateInvoicePage() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar user={user} />
+      <Navbar />
       <main className="flex-1 pt-14">
         <section className="py-8">
           <Container>

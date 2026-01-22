@@ -22,9 +22,11 @@ import { toast } from "sonner";
 import { ID, Query } from "appwrite";
 import { BUSINESS_TYPES, INDIAN_STATES } from "@/app/contants";
 import { ArrowLeft, Pencil } from "lucide-react";
+import { useAuth } from "@/contexts/auth-context";
 
 export default function SetupPage() {
-  const [user, setUser] = useState(null);
+  const { user, refreshAuth } = useAuth();
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -46,21 +48,12 @@ export default function SetupPage() {
   });
 
   useEffect(() => {
-    loadUser();
-  }, []);
-
-  const loadUser = async () => {
-    try {
-      const userData = await account.get();
-      setUser(userData);
-      await loadBusinessData(userData.$id);
-    } catch (err) {
-      console.error("User not authenticated");
+    if (user) {
+      loadBusinessData(user.$id);
+    } else {
       router.replace("/");
-    } finally {
-      setLoading(false);
     }
-  };
+  }, [user]);
 
   const loadBusinessData = async (userId) => {
     try {
@@ -92,6 +85,8 @@ export default function SetupPage() {
     } catch (err) {
       console.error("Error loading business data:", err);
       setIsEditing(true);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -145,6 +140,7 @@ export default function SetupPage() {
         toast.success("Business setup completed!");
       }
 
+      refreshAuth();
       await loadBusinessData(user.$id);
       setIsEditing(false);
 
@@ -174,7 +170,7 @@ export default function SetupPage() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar user={user} />
+      <Navbar />
 
       <main className="flex-1 pt-14">
         <section className="py-8">

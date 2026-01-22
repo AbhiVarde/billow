@@ -65,10 +65,6 @@ export function PricingSection() {
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Basic customer & product management</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
                   <span>Up to 5 customers</span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -93,7 +89,7 @@ export function PricingSection() {
               </p>
 
               <div className="mb-6">
-                <span className="text-[32px] font-medium">₹1499</span>
+                <span className="text-[32px] font-medium">₹499</span>
                 <span className="text-muted-foreground text-[14px]">
                   /month
                 </span>
@@ -102,19 +98,15 @@ export function PricingSection() {
               <ul className="space-y-2 text-[14px] text-muted-foreground mb-6">
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Up to 50 GST invoices per month</span>
+                  <span>Up to 25 GST invoices per month</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Advanced customer & product management</span>
+                  <span>Up to 50 customers</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Up to 100 customers</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Up to 200 products</span>
+                  <span>Up to 100 products</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 mt-0.5 text-foreground" />
@@ -129,7 +121,7 @@ export function PricingSection() {
               {isPro ? (
                 <Button
                   variant="default"
-                  className="h-8 px-5 rounded-full text-[13px] bg-primary hover:bg-primary disabled:bg-primary disabled:opacity-100 disabled:cursor-not-allowed"
+                  className="h-8 px-5 rounded-full text-[13px] bg-primary disabled:bg-primary disabled:opacity-100 disabled:cursor-not-allowed"
                   disabled
                 >
                   Activated
@@ -139,11 +131,7 @@ export function PricingSection() {
                   asChild
                   className="h-8 px-5 rounded-full text-[13px] bg-primary text-primary-foreground hover:bg-primary/90"
                 >
-                  <a
-                    href="https://mail.google.com/mail/?view=cm&fs=1&to=teambillow@gmail.com&su=Upgrade to Billow Pro&body=My registered email is _____"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <a href="mailto:teambillow@gmail.com?subject=Upgrade%20to%20Billow%20Pro&body=My%20registered%20email%20is%20_____%0A%0AThank%20you!">
                     Upgrade to Pro
                   </a>
                 </Button>

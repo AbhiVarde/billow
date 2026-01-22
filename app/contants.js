@@ -5,14 +5,14 @@ export const FEATURES = [
       "Create GST-ready invoices with automatic tax handling and clean layouts.",
   },
   {
-    title: "GST-Compliant PDFs",
-    description:
-      "Generate professional, GST-compliant PDFs that work for sharing and printing.",
-  },
-  {
     title: "Customers & Products",
     description:
       "Manage customers and products in one place for faster invoice creation.",
+  },
+  {
+    title: "GST-Compliant PDFs",
+    description:
+      "Generate professional, GST-compliant PDFs that work for sharing and printing.",
   },
   {
     title: "Fast & Clean",
@@ -79,16 +79,6 @@ export const FAQS = [
     answer:
       "Yes. Many users create sales invoices in Billow and continue using Tally or MCS for accounting and GST filing.",
   },
-  // {
-  //   question: "How long does Pro plan activation take after payment?",
-  //   answer:
-  //     "Pro is activated within minutes in most cases. If not active within 24 hours, please email teambillow@gmail.com, we’ll sort it out right away.",
-  // },
-  // {
-  //   question: "How can I contact Billow for support or upgrades?",
-  //   answer:
-  //     "For upgrading to Pro or any help (payment issues, activation delay, questions), just drop an email to teambillow@gmail.com. We reply fast!",
-  // },
 ];
 
 export const INDIAN_STATES = [
@@ -131,42 +121,42 @@ export const INDIAN_STATES = [
 ];
 
 export const GST_STATE_CODES = {
-  "Andhra Pradesh": "37",
-  "Arunachal Pradesh": "12",
-  Assam: "18",
-  Bihar: "10",
-  Chhattisgarh: "22",
-  Goa: "30",
-  Gujarat: "24",
-  Haryana: "06",
-  "Himachal Pradesh": "02",
-  Jharkhand: "20",
-  Karnataka: "29",
-  Kerala: "32",
-  "Madhya Pradesh": "23",
-  Maharashtra: "27",
-  Manipur: "14",
-  Meghalaya: "17",
-  Mizoram: "15",
-  Nagaland: "13",
-  Odisha: "21",
-  Punjab: "03",
-  Rajasthan: "08",
-  Sikkim: "11",
-  "Tamil Nadu": "33",
-  Telangana: "36",
-  Tripura: "16",
-  "Uttar Pradesh": "09",
-  Uttarakhand: "05",
-  "West Bengal": "19",
-  "Andaman and Nicobar Islands": "35",
-  Chandigarh: "04",
-  "Dadra and Nagar Haveli and Daman and Diu": "26",
-  Delhi: "07",
   "Jammu and Kashmir": "01",
   Ladakh: "01",
+  "Himachal Pradesh": "02",
+  Punjab: "03",
+  Chandigarh: "04",
+  Uttarakhand: "05",
+  Haryana: "06",
+  Delhi: "07",
+  Rajasthan: "08",
+  "Uttar Pradesh": "09",
+  Bihar: "10",
+  Sikkim: "11",
+  "Arunachal Pradesh": "12",
+  Nagaland: "13",
+  Manipur: "14",
+  Mizoram: "15",
+  Tripura: "16",
+  Meghalaya: "17",
+  Assam: "18",
+  "West Bengal": "19",
+  Jharkhand: "20",
+  Odisha: "21",
+  Chhattisgarh: "22",
+  "Madhya Pradesh": "23",
+  Gujarat: "24",
+  "Dadra and Nagar Haveli and Daman and Diu": "26",
+  Maharashtra: "27",
+  Karnataka: "29",
+  Goa: "30",
   Lakshadweep: "31",
+  Kerala: "32",
+  "Tamil Nadu": "33",
   Puducherry: "34",
+  "Andaman and Nicobar Islands": "35",
+  Telangana: "36",
+  "Andhra Pradesh": "37",
 };
 
 export const BUSINESS_TYPES = [
@@ -177,6 +167,8 @@ export const BUSINESS_TYPES = [
   "Public Limited Company",
   "Other",
 ];
+
+export const PRODUCT_TYPES = ["Goods", "Services"];
 
 export const PRODUCT_UNITS = [
   "PCS",
@@ -189,8 +181,6 @@ export const PRODUCT_UNITS = [
   "DAY",
 ];
 
-export const PRODUCT_TYPES = ["Goods", "Services"];
-
 export const PLAN_LIMITS = {
   FREE: {
     invoices: 5,
@@ -198,9 +188,9 @@ export const PLAN_LIMITS = {
     products: 10,
   },
   PRO: {
-    invoices: 50,
-    customers: 100,
-    products: 200,
+    invoices: 25,
+    customers: 50,
+    products: 100,
   },
 };
 

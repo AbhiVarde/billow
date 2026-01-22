@@ -3,6 +3,16 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { account, databases, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite";
+import { Query, ID } from "appwrite";
+import { toast } from "sonner";
+import {
+  INDIAN_STATES,
+  PRODUCT_TYPES,
+  PRODUCT_UNITS,
+  PLAN_LIMITS,
+} from "../contants";
+import { useAuth } from "@/contexts/auth-context";
+
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Container } from "@/components/container";
@@ -43,21 +53,12 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-
-import { Query, ID } from "appwrite";
-import { toast } from "sonner";
-import { Pencil, Trash2, Plus, AlertCircle } from "lucide-react";
-import {
-  INDIAN_STATES,
-  PRODUCT_TYPES,
-  PRODUCT_UNITS,
-  PLAN_LIMITS,
-} from "../contants";
 import { Textarea } from "@/components/ui/textarea";
+import { Pencil, Trash2, Plus, AlertCircle } from "lucide-react";
 
 export default function DashboardPage() {
-  const [user, setUser] = useState(null);
-  const [userDoc, setUserDoc] = useState(null);
+  const { user, userDoc } = useAuth();
+
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
   const [invoices, setInvoices] = useState([]);
@@ -95,35 +96,31 @@ export default function DashboardPage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    loadAllData();
-  }, []);
+    if (user) {
+      loadAllData();
+    }
+  }, [user, userDoc]);
 
   const loadAllData = async () => {
+    if (!user) return;
+
+    if (!userDoc?.isBusinessSetupComplete) {
+      router.replace("/setup");
+      return;
+    }
+
     try {
-      const userData = await account.get();
-      setUser(userData);
-
-      const userDocs = await databases.listDocuments(
-        DATABASE_ID,
-        COLLECTIONS.USERS,
-        [Query.equal("userId", userData.$id)],
-      );
-
-      if (userDocs.documents.length > 0) {
-        setUserDoc(userDocs.documents[0]);
-      }
-
       const [customersRes, productsRes, invoicesRes] = await Promise.all([
         databases.listDocuments(DATABASE_ID, COLLECTIONS.CUSTOMERS, [
-          Query.equal("userId", userData.$id),
+          Query.equal("userId", user.$id),
           Query.orderDesc("$createdAt"),
         ]),
         databases.listDocuments(DATABASE_ID, COLLECTIONS.PRODUCTS, [
-          Query.equal("userId", userData.$id),
+          Query.equal("userId", user.$id),
           Query.orderDesc("$createdAt"),
         ]),
         databases.listDocuments(DATABASE_ID, COLLECTIONS.INVOICES, [
-          Query.equal("userId", userData.$id),
+          Query.equal("userId", user.$id),
           Query.orderDesc("$createdAt"),
         ]),
       ]);
@@ -167,7 +164,6 @@ export default function DashboardPage() {
           .includes(productFilter.toLowerCase()),
   );
 
-  // Calculate plan limits and availability
   const isPro = userDoc?.isPro || false;
   const limits = isPro ? PLAN_LIMITS.PRO : PLAN_LIMITS.FREE;
 
@@ -183,7 +179,6 @@ export default function DashboardPage() {
       ? COLLECTIONS.CUSTOMERS
       : COLLECTIONS.PRODUCTS;
 
-    // Check limits only when creating new items (not editing)
     if (!editing) {
       if (isCustomer && !canAddCustomer) {
         toast.error(
@@ -619,7 +614,7 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar user={user} />
+      <Navbar />
 
       <main className="flex-1 pt-14">
         <section className="py-8">
