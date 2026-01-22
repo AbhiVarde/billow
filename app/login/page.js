@@ -46,11 +46,10 @@ export default function LoginPage() {
   const handleGoogleLogin = async () => {
     setLoading(true);
     try {
-      await account.createOAuth2Session(
-        "google",
-        `${window.location.origin}/login`,
-        `${window.location.origin}/login`,
-      );
+      const successUrl = `${process.env.NEXT_PUBLIC_APP_URL}/login`;
+      const failureUrl = `${process.env.NEXT_PUBLIC_APP_URL}/login`;
+
+      await account.createOAuth2Session("google", successUrl, failureUrl);
     } catch (err) {
       console.error("Google login error:", err);
       toast.error("Login failed", {

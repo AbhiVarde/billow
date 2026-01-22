@@ -3,8 +3,6 @@
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
 import {
   Equal,
   X,
@@ -13,9 +11,12 @@ import {
   ChevronDown,
   LayoutDashboard,
 } from "lucide-react";
+import { toast } from "sonner";
+
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { Container } from "@/components/container";
 import { account } from "@/lib/appwrite";
-import { toast } from "sonner";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,17 +26,36 @@ import {
 
 export function Navbar({ user = null, setUser }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
   const router = useRouter();
   const pathname = usePathname();
+  const isDashboardPage = pathname === "/dashboard";
 
   const handleLogout = async () => {
+    if (isLoggingOut) return;
+
+    setIsLoggingOut(true);
     try {
-      await account.deleteSession("current");
-      setUser(null);
+      try {
+        await account.deleteSession("current");
+      } catch {
+        await account.deleteSessions();
+      }
+
+      setUser?.(null);
       toast.success("Logged out successfully");
+
       router.push("/");
-    } catch {
-      toast.error("Failed to logout");
+    } catch (error) {
+      setUser?.(null);
+      router.push("/");
+
+      toast.error("Session ended", {
+        description: "You have been logged out",
+      });
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
@@ -90,8 +110,6 @@ export function Navbar({ user = null, setUser }) {
     return () => clearTimeout(t);
   }, [pathname]);
 
-  const isDashboardPage = pathname === "/dashboard";
-
   return (
     <header className="fixed top-0 left-0 z-50 w-full bg-background">
       <Container>
@@ -99,40 +117,26 @@ export function Navbar({ user = null, setUser }) {
           <Link
             href="/"
             onClick={handleLogoClick}
-            className="text-[17px] font-medium tracking-tight hover:opacity-80 transition-opacity"
+            className="text-[17px] font-medium tracking-tight transition-opacity hover:opacity-80"
           >
             Billow
           </Link>
 
           <nav className="hidden items-center gap-4 md:flex">
-            <Link
-              href="#features"
-              onClick={(e) => scrollToSection(e, "features")}
-              className="text-[15px] hover:opacity-70 transition-opacity"
-            >
-              Features
-            </Link>
-            <Link
-              href="#how-it-works"
-              onClick={(e) => scrollToSection(e, "how-it-works")}
-              className="text-[15px] hover:opacity-70 transition-opacity"
-            >
-              How it works
-            </Link>
-            {/* <Link
-              href="#pricing"
-              onClick={(e) => scrollToSection(e, "pricing")}
-              className="text-[15px] hover:opacity-70 transition-opacity"
-            >
-              Pricing
-            </Link> */}
-            <Link
-              href="#faqs"
-              onClick={(e) => scrollToSection(e, "faqs")}
-              className="text-[15px] hover:opacity-70 transition-opacity"
-            >
-              FAQs
-            </Link>
+            {[
+              ["features", "Features"],
+              ["how-it-works", "How it works"],
+              ["faqs", "FAQs"],
+            ].map(([id, label]) => (
+              <Link
+                key={id}
+                href={`#${id}`}
+                onClick={(e) => scrollToSection(e, id)}
+                className="text-[15px] transition-opacity hover:opacity-70"
+              >
+                {label}
+              </Link>
+            ))}
           </nav>
 
           <div className="flex items-center gap-3">
@@ -141,7 +145,8 @@ export function Navbar({ user = null, setUser }) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button
-                      className="flex items-center gap-1 cursor-pointer transition hover:opacity-80
+                      disabled={isLoggingOut}
+                      className="flex items-center gap-1 transition hover:opacity-80
                         [&[data-state=open]_svg]:rotate-180"
                     >
                       <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground">
@@ -154,29 +159,37 @@ export function Navbar({ user = null, setUser }) {
                   <DropdownMenuContent align="end" className="w-48">
                     <DropdownMenuItem
                       onClick={() => router.push("/setup")}
+                      disabled={isLoggingOut}
                       className="cursor-pointer"
                     >
                       <User className="mr-2 h-4 w-4" />
                       <span className="text-[13px]">Business Profile</span>
                     </DropdownMenuItem>
+
                     {!isDashboardPage && (
                       <DropdownMenuItem
                         onClick={() => router.push("/dashboard")}
+                        disabled={isLoggingOut}
                         className="cursor-pointer"
                       >
                         <LayoutDashboard className="mr-2 h-4 w-4" />
                         <span className="text-[13px]">Dashboard</span>
                       </DropdownMenuItem>
                     )}
+
                     <DropdownMenuItem
                       onClick={handleLogout}
+                      disabled={isLoggingOut}
                       className="cursor-pointer text-destructive focus:text-destructive"
                     >
                       <LogOut className="mr-2 h-4 w-4" />
-                      <span className="text-[13px]">Logout</span>
+                      <span className="text-[13px]">
+                        {isLoggingOut ? "Logging out..." : "Logout"}
+                      </span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+
                 <div className="hidden md:block">
                   <ThemeToggle />
                 </div>
@@ -196,9 +209,9 @@ export function Navbar({ user = null, setUser }) {
             )}
 
             <button
-              onClick={() => setIsMenuOpen((v) => !v)}
-              className="md:hidden cursor-pointer"
               aria-label="Toggle menu"
+              onClick={() => setIsMenuOpen((v) => !v)}
+              className="cursor-pointer md:hidden"
             >
               {isMenuOpen ? (
                 <X className="h-5 w-5" />
@@ -214,34 +227,20 @@ export function Navbar({ user = null, setUser }) {
         <div className="fixed top-14 left-0 z-50 h-[calc(100vh-56px)] w-full bg-background md:hidden">
           <Container className="h-full">
             <nav className="flex h-full flex-col gap-3 pt-8">
-              <Link
-                href="#features"
-                onClick={(e) => scrollToSection(e, "features")}
-                className="text-[16px] hover:opacity-70"
-              >
-                Features
-              </Link>
-              <Link
-                href="#how-it-works"
-                onClick={(e) => scrollToSection(e, "how-it-works")}
-                className="text-[16px] hover:opacity-70"
-              >
-                How it works
-              </Link>
-              {/* <Link
-                href="#pricing"
-                onClick={(e) => scrollToSection(e, "pricing")}
-                className="text-[16px] hover:opacity-70"
-              >
-                Pricing
-              </Link> */}
-              <Link
-                href="#faqs"
-                onClick={(e) => scrollToSection(e, "faqs")}
-                className="text-[16px] hover:opacity-70"
-              >
-                FAQs
-              </Link>
+              {[
+                ["features", "Features"],
+                ["how-it-works", "How it works"],
+                ["faqs", "FAQs"],
+              ].map(([id, label]) => (
+                <Link
+                  key={id}
+                  href={`#${id}`}
+                  onClick={(e) => scrollToSection(e, id)}
+                  className="text-[16px] hover:opacity-70"
+                >
+                  {label}
+                </Link>
+              ))}
 
               <div className="pt-4">
                 <ThemeToggle />
