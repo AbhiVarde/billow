@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
@@ -10,7 +10,7 @@ import { account, databases, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite";
 import { toast } from "sonner";
 import { Query } from "appwrite";
 
-export default function LoginPage() {
+function LoginContent() {
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const router = useRouter();
@@ -22,6 +22,10 @@ export default function LoginPage() {
       searchParams.toString().includes("userId") ||
       searchParams.toString().includes("secret");
 
+    if (hasOAuthParams) {
+      toast.info("Completing sign in...", { duration: 2000 });
+    }
+
     // If coming from OAuth, wait longer for session to establish
     const delay = hasOAuthParams ? 2000 : 0;
 
@@ -32,7 +36,11 @@ export default function LoginPage() {
 
   const checkAuthAndRedirect = async () => {
     try {
+      toast.loading("Checking authentication...", { id: "auth-check" });
+
       const userData = await account.get();
+
+      toast.success("Authenticated! Loading profile...", { id: "auth-check" });
 
       const userDocs = await databases.listDocuments(
         DATABASE_ID,
@@ -44,18 +52,23 @@ export default function LoginPage() {
         userDocs.documents.length === 0 ||
         !userDocs.documents[0].isBusinessSetupComplete
       ) {
+        toast.success("Redirecting to setup...", { id: "auth-check" });
         router.push("/setup");
       } else {
+        toast.success("Welcome back!", { id: "auth-check" });
         router.push("/dashboard");
       }
     } catch (error) {
-      console.log("User not authenticated");
+      console.log("User not authenticated", error);
+      toast.dismiss("auth-check");
       setChecking(false);
     }
   };
 
   const handleGoogleLogin = async () => {
     setLoading(true);
+    toast.loading("Connecting to Google...");
+
     try {
       const successUrl = `${process.env.NEXT_PUBLIC_APP_URL}/login`;
       const failureUrl = `${process.env.NEXT_PUBLIC_APP_URL}/login`;
@@ -151,5 +164,19 @@ export default function LoginPage() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-screen">
+          <p className="text-[14px] text-muted-foreground">Loading...</p>
+        </div>
+      }
+    >
+      <LoginContent />
+    </Suspense>
   );
 }
