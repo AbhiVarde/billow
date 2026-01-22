@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Container } from "@/components/container";
@@ -14,10 +14,21 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    checkAuthAndRedirect();
-  }, []);
+    // Check if user just came back from OAuth
+    const hasOAuthParams =
+      searchParams.toString().includes("userId") ||
+      searchParams.toString().includes("secret");
+
+    // If coming from OAuth, wait longer for session to establish
+    const delay = hasOAuthParams ? 2000 : 0;
+
+    setTimeout(() => {
+      checkAuthAndRedirect();
+    }, delay);
+  }, [searchParams]);
 
   const checkAuthAndRedirect = async () => {
     try {
