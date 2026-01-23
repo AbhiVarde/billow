@@ -78,6 +78,8 @@ export async function GET(req) {
     const discountValue = invoice.discountValue || 0;
     const discountAmount = invoice.discountAmount || 0;
 
+    // app/api/invoice/pdf/route.js - ONLY the generateInvoiceHTML function needs updating
+
     const generateInvoiceHTML = (copyType) => `
 <!DOCTYPE html>
 <html>
@@ -97,7 +99,7 @@ export async function GET(req) {
       padding: 0;
       width: 210mm;
       height: 297mm;
-      overflow: hidden;
+      overflow: visible;
     }
     
     .invoice { 
@@ -109,23 +111,21 @@ export async function GET(req) {
       background: #fff;
       display: flex;
       flex-direction: column;
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      position: relative;
     }
     .invoice:last-child { page-break-after: auto; }
     
     @media print {
       html, body {
         width: 210mm;
-        height: 297mm;
+        height: auto;
         margin: 0;
         padding: 0;
       }
       .invoice {
         margin: 0;
         padding: 0;
+        page-break-inside: avoid;
       }
       @page {
         margin: 0;
@@ -135,17 +135,17 @@ export async function GET(req) {
     /* Header */
     .header { 
       border-bottom: 1px solid #d1d5db; 
-      padding: 18px 24px; 
+      padding: 20px 32px; 
       display: flex; 
       justify-content: space-between; 
       align-items: flex-start;
       flex-shrink: 0;
     }
-    .header h1 { font-size: 22px; margin-bottom: 3px; color: #000; font-weight: bold; }
-    .header p { color: #4b5563; font-size: 10px; margin-top: 2px; }
+    .header h1 { font-size: 26px; margin-bottom: 4px; color: #000; font-weight: bold; }
+    .header p { color: #4b5563; font-size: 12px; margin-top: 2px; }
     .header-right { text-align: right; }
-    .header-right .invoice-number { font-weight: 600; font-size: 14px; color: #000; margin-bottom: 2px; }
-    .header-right .invoice-date { color: #4b5563; font-size: 10px; }
+    .header-right .invoice-number { font-weight: 600; font-size: 16px; color: #000; margin-bottom: 2px; }
+    .header-right .invoice-date { color: #4b5563; font-size: 12px; }
     
     /* Info Section */
     .info-section { 
@@ -153,31 +153,36 @@ export async function GET(req) {
       border-bottom: 1px solid #d1d5db;
       flex-shrink: 0;
     }
-    .info-box { flex: 1; padding: 16px 24px; }
+    .info-box { flex: 1; padding: 20px 32px; }
     .info-box:first-child { border-right: 1px solid #d1d5db; }
-    .info-box h3 { font-size: 9px; color: #6b7280; margin-bottom: 10px; text-transform: uppercase; font-weight: bold; letter-spacing: 0.05em; }
-    .info-box .company-name { font-size: 13px; font-weight: bold; margin-bottom: 3px; color: #000; line-height: 1.3; }
-    .info-box .address { font-size: 10px; color: #374151; line-height: 1.4; margin-bottom: 3px; }
-    .info-box .state-info { font-size: 10px; color: #374151; margin: 2px 0; }
-    .info-box .details { margin-top: 12px; }
-    .info-box .details p { font-size: 10px; margin: 2px 0; color: #374151; }
+    .info-box h3 { font-size: 10px; color: #6b7280; margin-bottom: 12px; text-transform: uppercase; font-weight: bold; letter-spacing: 0.05em; }
+    .info-box .company-name { font-size: 15px; font-weight: bold; margin-bottom: 4px; color: #000; line-height: 1.3; }
+    .info-box .address { font-size: 12px; color: #374151; line-height: 1.5; margin-bottom: 4px; }
+    .info-box .state-info { font-size: 12px; color: #374151; margin: 3px 0; }
+    .info-box .details { margin-top: 14px; }
+    .info-box .details p { font-size: 12px; margin: 3px 0; color: #374151; }
     .info-box .details span { font-weight: 500; color: #000; }
     
     /* Table Container */
     .table-container { 
-      padding: 16px 24px;
+      padding: 20px 32px;
       flex: 1;
       display: flex;
       flex-direction: column;
     }
     
     /* Table Styles */
-    table { width: 100%; border-collapse: collapse; margin: 0; }
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      margin: 0;
+      table-layout: fixed;
+    }
     thead { background: #f3f4f6; }
     th { 
-      padding: 8px 6px; 
+      padding: 10px 8px; 
       text-align: left; 
-      font-size: 9px; 
+      font-size: 11px; 
       border-bottom: 1px solid #d1d5db; 
       font-weight: 600; 
       color: #000;
@@ -187,8 +192,8 @@ export async function GET(req) {
     th.right { text-align: right; }
     
     td { 
-      padding: 7px 6px; 
-      font-size: 9px; 
+      padding: 9px 8px; 
+      font-size: 11px; 
       border-bottom: 1px solid #e5e7eb; 
       color: #374151;
       vertical-align: top;
@@ -198,47 +203,54 @@ export async function GET(req) {
     td.product-name { 
       color: #111827; 
       font-weight: 400;
-      max-width: 220px; 
       word-wrap: break-word; 
       word-break: break-word;
-      line-height: 1.3;
+      overflow-wrap: break-word;
+      line-height: 1.4;
     }
     td.amount { font-weight: 500; color: #000; }
     
     tbody tr:hover { background: #f9fafb; }
     
+    /* Prevent table rows from breaking across pages */
+    tr { page-break-inside: avoid; }
+    thead { display: table-header-group; }
+    tfoot { display: table-footer-group; }
+    
     /* Discount Row */
     tr.discount-row { border-top: 1px solid #d1d5db; }
     tr.discount-row td { 
-      padding-top: 10px; 
-      padding-bottom: 10px;
+      padding-top: 12px; 
+      padding-bottom: 12px;
       font-weight: 500;
+      font-size: 11px;
     }
     tr.discount-row td.discount-label { color: #374151; }
     tr.discount-row td.discount-amount { color: #dc2626; font-weight: 500; }
     
     /* Summary Box */
     .summary { 
-      margin-top: 20px; 
+      margin-top: 24px; 
       border: 1px solid #d1d5db; 
       border-radius: 6px; 
       overflow: hidden;
       flex-shrink: 0;
+      page-break-inside: avoid;
     }
     .summary-header { 
       background: #f3f4f6; 
-      padding: 10px 20px; 
+      padding: 12px 24px; 
       font-weight: 600; 
       border-bottom: 1px solid #d1d5db; 
       color: #000; 
-      font-size: 11px; 
+      font-size: 13px; 
     }
-    .summary-body { padding: 14px 20px; }
+    .summary-body { padding: 16px 24px; }
     .summary-row { 
       display: flex; 
       justify-content: space-between; 
-      padding: 4px 0; 
-      font-size: 10px; 
+      padding: 5px 0; 
+      font-size: 12px; 
       color: #374151; 
     }
     .summary-row span:last-child { font-weight: 500; color: #000; }
@@ -247,52 +259,55 @@ export async function GET(req) {
     .summary-row.discount-summary span:last-child { font-weight: 500; }
     .summary-row.total { 
       border-top: 0.5px solid #d1d5db; 
-      margin-top: 8px; 
-      padding-top: 10px; 
+      margin-top: 10px; 
+      padding-top: 12px; 
       font-weight: bold; 
-      font-size: 12px; 
+      font-size: 14px; 
       color: #000; 
     }
     
     /* Amount in Words */
     .amount-words { 
-      margin-top: 14px; 
-      font-size: 10px; 
+      margin-top: 16px; 
+      font-size: 12px; 
       color: #374151; 
       font-style: italic; 
-      line-height: 1.4;
+      line-height: 1.5;
       flex-shrink: 0;
+      page-break-inside: avoid;
     }
     .amount-words span { font-weight: 600; color: #000; font-style: normal; }
     
     /* Footer */
     .footer { 
       border-top: 1px solid #d1d5db; 
-      padding: 14px 24px; 
+      padding: 20px 32px; 
       background: #f9fafb; 
       display: flex; 
       justify-content: space-between;
       flex-shrink: 0;
       margin-top: auto;
+      page-break-inside: avoid;
     }
-    .footer h4 { font-size: 11px; margin-bottom: 6px; font-weight: 600; color: #000; }
-    .footer p { font-size: 9px; margin: 2px 0; color: #374151; line-height: 1.4; }
+    .footer h4 { font-size: 13px; margin-bottom: 8px; font-weight: 600; color: #000; }
+    .footer p { font-size: 11px; margin: 3px 0; color: #374151; line-height: 1.5; }
     .footer .footer-left p span { font-weight: 500; color: #000; }
-    .footer-right { text-align: left; padding-top: 2px; max-width: 320px; }
+    .footer-right { text-align: left; padding-top: 2px; max-width: 340px; }
     .footer-right p:first-child { font-weight: 500; color: #1f2937; }
-    .footer-right p:last-child { margin-top: 3px; color: #4b5563; }
+    .footer-right p:last-child { margin-top: 4px; color: #4b5563; font-size: 10px; }
     
     /* Signature Section */
     .signature-section {
-      padding: 16px 24px;
+      padding: 20px 32px;
       border-top: 1px solid #d1d5db;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       flex-shrink: 0;
+      page-break-inside: avoid;
     }
     .signature-left p {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       color: #000;
     }
@@ -300,13 +315,13 @@ export async function GET(req) {
       text-align: right;
     }
     .signature-space {
-      height: 50px;
-      width: 140px;
+      height: 60px;
+      width: 150px;
     }
     .signature-right p {
-      font-size: 9px;
+      font-size: 10px;
       color: #6b7280;
-      margin-top: 6px;
+      margin-top: 8px;
     }
   </style>
 </head>
@@ -451,7 +466,7 @@ export async function GET(req) {
         <p style="margin-bottom: 4px;">i. Goods once sold will not be taken back or exchanged.</p>
         <p style="margin-bottom: 4px;">ii. Subject to ${userDoc.state} jurisdiction only.</p>
         <p style="margin-bottom: 4px;">iii. E. & O.E. (Errors and Omissions Excepted).</p>
-        <p style="font-size: 9px; color: #6b7280; margin-top: 6px;">This is a computer-generated invoice and does not require signature.</p>
+        <p style="font-size: 10px; color: #6b7280; margin-top: 6px;">This is a computer-generated invoice and does not require signature.</p>
       </div>
     </div>
 
@@ -467,7 +482,7 @@ export async function GET(req) {
   </div>
 </body>
 </html>
-    `;
+`;
 
     const htmlContent =
       pdfType === "both"
