@@ -1,50 +1,50 @@
 export const FEATURES = [
   {
-    title: "Easy GST Invoices",
+    title: "Simple GST Sales Invoices",
     description:
-      "Create GST-ready invoices with automatic tax handling and clean layouts.",
+      "Create clean, GST-compliant sales invoices without learning accounting software.",
   },
   {
     title: "Customers & Products",
     description:
-      "Manage customers and products in one place for faster invoice creation.",
+      "Save customers and products once and reuse them for faster billing.",
   },
   {
-    title: "GST-Compliant PDFs",
+    title: "CA-Friendly PDFs & Exports",
     description:
-      "Generate professional, GST-compliant PDFs that work for sharing and printing.",
+      "Download professional GST invoice PDFs and export data for your CA.",
   },
   {
-    title: "Fast & Clean",
+    title: "Fast & Focused",
     description:
-      "A focused dashboard that helps you finish billing in just a few minutes.",
+      "A distraction-free dashboard built only for quick sales billing.",
   },
 ];
 
 export const STEPS = [
   {
     title: "Login",
-    description: "Sign in to your Billow account to access your dashboard.",
+    description: "Sign in to your Billow account to start billing.",
   },
   {
     title: "Add business details",
     description:
-      "Set up your business and GST information once. You can update it anytime.",
+      "Set up your business and GST details once. No accounting setup required.",
   },
   {
     title: "Add customers & products",
     description:
-      "Add your customers and products so invoices can be created smoothly.",
+      "Save customers and products so you don’t re-enter details every time.",
   },
   {
-    title: "Create invoice",
+    title: "Create sales invoice",
     description:
-      "Select a customer, add products, and generate a GST-ready invoice.",
+      "Select a customer, add products, and create a GST-compliant sales invoice.",
   },
   {
     title: "Download or share",
     description:
-      "Download the invoice PDF or share it instantly with your customer.",
+      "Download the invoice PDF, share it with your customer, or export data for your CA.",
   },
 ];
 
@@ -52,32 +52,27 @@ export const FAQS = [
   {
     question: "What is Billow?",
     answer:
-      "Billow is a simple tool to create GST-compliant sales invoices quickly, without learning accounting software.",
+      "Billow is a simple tool for creating GST-compliant sales invoices, built for businesses that want billing without accounting complexity.",
   },
   {
-    question: "Is Billow an accounting or ERP software like Tally or MCS?",
+    question: "Is Billow an accounting or ERP software like Tally or Busy?",
     answer:
-      "No. Billow is only for creating GST sales invoices. It does not handle accounting, purchases, ledgers, or GST returns.",
+      "No. Billow is focused only on sales invoices. It does not manage purchases, inventory, ledgers, or GST returns.",
   },
   {
     question: "Are invoices created with Billow legally valid?",
     answer:
-      "Yes. Billow generates GST tax invoices that follow GST law (Section 31 of the CGST Act and Rule 46 of the CGST Rules), making them legally valid for business use.",
+      "Yes. Billow invoices follow GST requirements under Section 31 of the CGST Act and Rule 46 of the CGST Rules, making them legally valid.",
   },
   {
     question: "Is Billow government-approved?",
     answer:
-      "The government does not approve billing software. What matters is whether invoices follow GST rules, and Billow invoices do.",
+      "There is no government approval for billing software. Legal validity depends on GST compliance, which Billow follows.",
   },
   {
-    question: "Can I use Billow invoices for E-Way Bills?",
+    question: "Can I use Billow with Tally, Busy, or MCS?",
     answer:
-      "Yes. Billow invoices can be used as a reference when generating E-Way Bills manually on the official government portal.",
-  },
-  {
-    question: "Can I use Billow along with Tally or MCS?",
-    answer:
-      "Yes. Many users create sales invoices in Billow and continue using Tally or MCS for accounting and GST filing.",
+      "Yes. Many users create sales invoices in Billow and continue using accounting software or their CA for purchases and GST filing.",
   },
 ];
 
