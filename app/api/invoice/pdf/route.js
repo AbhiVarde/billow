@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import puppeteer from "puppeteer";
+import chromium from "@sparticuz/chromium";
 import { Client, Databases, Query } from "node-appwrite";
 import { GST_STATE_CODES, PRODUCT_UNITS, numberToWords } from "@/app/contants";
 
@@ -77,7 +77,7 @@ export async function GET(req) {
     const discountType = invoice.discountType || "PERCENT";
     const discountValue = invoice.discountValue || 0;
     const discountAmount = invoice.discountAmount || 0;
-    
+
     const generateInvoiceHTML = (copyType) => `
 <!DOCTYPE html>
 <html>
@@ -130,7 +130,6 @@ export async function GET(req) {
       }
     }
     
-    /* Header */
     .header { 
       border-bottom: 1px solid #d1d5db; 
       padding: 20px 32px; 
@@ -145,7 +144,6 @@ export async function GET(req) {
     .header-right .invoice-number { font-weight: 600; font-size: 16px; color: #000; margin-bottom: 2px; }
     .header-right .invoice-date { color: #4b5563; font-size: 12px; }
     
-    /* Info Section */
     .info-section { 
       display: flex; 
       border-bottom: 1px solid #d1d5db;
@@ -161,7 +159,6 @@ export async function GET(req) {
     .info-box .details p { font-size: 12px; margin: 3px 0; color: #374151; }
     .info-box .details span { font-weight: 500; color: #000; }
     
-    /* Table Container */
     .table-container { 
       padding: 20px 32px;
       flex: 1;
@@ -169,7 +166,6 @@ export async function GET(req) {
       flex-direction: column;
     }
     
-    /* Table Styles */
     table { 
       width: 100%; 
       border-collapse: collapse; 
@@ -210,12 +206,10 @@ export async function GET(req) {
     
     tbody tr:hover { background: #f9fafb; }
     
-    /* Prevent table rows from breaking across pages */
     tr { page-break-inside: avoid; }
     thead { display: table-header-group; }
     tfoot { display: table-footer-group; }
     
-    /* Discount Row */
     tr.discount-row { border-top: 1px solid #d1d5db; }
     tr.discount-row td { 
       padding-top: 12px; 
@@ -226,7 +220,6 @@ export async function GET(req) {
     tr.discount-row td.discount-label { color: #374151; }
     tr.discount-row td.discount-amount { color: #dc2626; font-weight: 500; }
     
-    /* Summary Box */
     .summary { 
       margin-top: 24px; 
       border: 1px solid #d1d5db; 
@@ -264,7 +257,6 @@ export async function GET(req) {
       color: #000; 
     }
     
-    /* Amount in Words */
     .amount-words { 
       margin-top: 16px; 
       font-size: 12px; 
@@ -276,7 +268,6 @@ export async function GET(req) {
     }
     .amount-words span { font-weight: 600; color: #000; font-style: normal; }
     
-    /* Footer */
     .footer { 
       border-top: 1px solid #d1d5db; 
       padding: 20px 32px; 
@@ -294,7 +285,6 @@ export async function GET(req) {
     .footer-right p:first-child { font-weight: 500; color: #1f2937; }
     .footer-right p:last-child { margin-top: 4px; color: #4b5563; font-size: 10px; }
     
-    /* Signature Section */
     .signature-section {
       padding: 20px 32px;
       border-top: 1px solid #d1d5db;
@@ -487,10 +477,25 @@ export async function GET(req) {
         ? generateInvoiceHTML("Original") + generateInvoiceHTML("Duplicate")
         : generateInvoiceHTML(pdfType === "original" ? "Original" : null);
 
-    browser = await puppeteer.launch({
-      headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox"],
-    });
+    // Dynamic import based on environment
+    const isDev = process.env.NODE_ENV === "development";
+    let puppeteer;
+
+    if (isDev) {
+      puppeteer = (await import("puppeteer")).default;
+      browser = await puppeteer.launch({
+        headless: true,
+        args: ["--no-sandbox", "--disable-setuid-sandbox"],
+      });
+    } else {
+      puppeteer = (await import("puppeteer-core")).default;
+      browser = await puppeteer.launch({
+        args: chromium.args,
+        defaultViewport: chromium.defaultViewport,
+        executablePath: await chromium.executablePath(),
+        headless: chromium.headless,
+      });
+    }
 
     const page = await browser.newPage();
     await page.setContent(htmlContent, { waitUntil: "networkidle0" });
