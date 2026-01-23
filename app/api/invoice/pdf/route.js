@@ -498,12 +498,12 @@ export async function GET(req) {
         args: ["--no-sandbox", "--disable-setuid-sandbox"],
       });
     } else {
+      const executablePath = await chromium.executablePath();
+
       browser = await puppeteer.launch({
         args: chromium.args,
         defaultViewport: chromium.defaultViewport,
-        executablePath: await chromium.executablePath({
-          installPath: "/tmp",
-        }),
+        executablePath,
         headless: chromium.headless,
       });
     }
