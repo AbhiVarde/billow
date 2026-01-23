@@ -489,6 +489,7 @@ export async function GET(req) {
       });
     } else {
       puppeteer = (await import("puppeteer-core")).default;
+      chromium.minified = true;
       browser = await puppeteer.launch({
         args: chromium.args,
         defaultViewport: chromium.defaultViewport,
