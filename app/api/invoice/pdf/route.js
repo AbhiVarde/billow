@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
-import puppeteer from "puppeteer";
 import { Client, Databases, Query } from "node-appwrite";
 import { GST_STATE_CODES, PRODUCT_UNITS, numberToWords } from "@/app/contants";
+
+import chromium from "@sparticuz/chromium";
+import puppeteer from "puppeteer-core";
+
+const isDev = process.env.NODE_ENV === "development";
 
 const client = new Client()
   .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT)
@@ -487,10 +491,20 @@ export async function GET(req) {
         ? generateInvoiceHTML("Original") + generateInvoiceHTML("Duplicate")
         : generateInvoiceHTML(pdfType === "original" ? "Original" : null);
 
-    browser = await puppeteer.launch({
-      headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox"],
-    });
+    if (isDev) {
+      const puppeteerRegular = await import("puppeteer");
+      browser = await puppeteerRegular.default.launch({
+        headless: true,
+        args: ["--no-sandbox", "--disable-setuid-sandbox"],
+      });
+    } else {
+      browser = await puppeteer.launch({
+        args: chromium.args,
+        defaultViewport: chromium.defaultViewport,
+        executablePath: await chromium.executablePath(),
+        headless: chromium.headless,
+      });
+    }
 
     const page = await browser.newPage();
     await page.setContent(htmlContent, { waitUntil: "networkidle0" });
