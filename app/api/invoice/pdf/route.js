@@ -4,6 +4,7 @@ import { GST_STATE_CODES, PRODUCT_UNITS, numberToWords } from "@/app/contants";
 
 import chromium from "@sparticuz/chromium";
 import puppeteer from "puppeteer-core";
+import path from "path";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -498,7 +499,17 @@ export async function GET(req) {
         args: ["--no-sandbox", "--disable-setuid-sandbox"],
       });
     } else {
+      // Critical: Set graphics mode to prevent freezing
+      if (typeof chromium.setGraphicsMode === "function") {
+        chromium.setGraphicsMode(false);
+      }
+
+      // Get executable path and set library path
       const executablePath = await chromium.executablePath();
+      const execDir = path.dirname(executablePath);
+
+      // CRITICAL: Set LD_LIBRARY_PATH so Chromium can find libraries
+      process.env.LD_LIBRARY_PATH = execDir;
 
       browser = await puppeteer.launch({
         args: chromium.args,
