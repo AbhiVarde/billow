@@ -279,3 +279,22 @@ export const formatIndianCompact = (num) => {
   }
   return num.toString();
 };
+
+export const PRICING_FEATURES = {
+  free: [
+    "Up to 5 GST invoices per month",
+    "Up to 5 customers",
+    "Up to 10 products",
+    "1-time PDF download per invoice",
+    "Essential tools for invoices, customers, and products",
+    "No support",
+  ],
+  pro: [
+    "Up to 25 GST invoices per month",
+    "Up to 50 customers",
+    "Up to 100 products",
+    "Unlimited PDF downloads",
+    "Advanced tools with powerful search and export",
+    "Priority support",
+  ],
+};

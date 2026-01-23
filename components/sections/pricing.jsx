@@ -6,6 +6,7 @@ import { Query } from "appwrite";
 import { Container } from "@/components/container";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PRICING_FEATURES } from "@/app/contants";
 
 export function PricingSection() {
   const [isPro, setIsPro] = useState(false);
@@ -59,26 +60,12 @@ export function PricingSection() {
               </div>
 
               <ul className="space-y-2 text-[14px] text-muted-foreground">
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Up to 5 GST invoices per month</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Up to 5 customers</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Up to 10 products</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>1-time PDF download per invoice</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>No support</span>
-                </li>
+                {PRICING_FEATURES.free.map((feature) => (
+                  <li key={feature} className="flex items-start gap-2">
+                    <Check className="h-4 w-4 mt-0.5 text-foreground" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -96,26 +83,12 @@ export function PricingSection() {
               </div>
 
               <ul className="space-y-2 text-[14px] text-muted-foreground mb-6">
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Up to 25 GST invoices per month</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Up to 50 customers</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Up to 100 products</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Unlimited PDF downloads</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 mt-0.5 text-foreground" />
-                  <span>Priority support</span>
-                </li>
+                {PRICING_FEATURES.pro.map((feature) => (
+                  <li key={feature} className="flex items-start gap-2">
+                    <Check className="h-4 w-4 mt-0.5 text-foreground" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
               </ul>
 
               {isPro ? (
