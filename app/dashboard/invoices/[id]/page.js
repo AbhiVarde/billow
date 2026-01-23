@@ -503,6 +503,7 @@ export default function InvoiceViewPage() {
 
               <div className="border-t border-gray-300 px-4 sm:px-8 py-6 flex justify-between">
                 <div className="text-left">
+                  <div className="h-16"></div>
                   <p className="text-sm font-medium text-black">
                     For {userDoc.businessName}
                   </p>

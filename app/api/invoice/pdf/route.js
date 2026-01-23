@@ -77,9 +77,7 @@ export async function GET(req) {
     const discountType = invoice.discountType || "PERCENT";
     const discountValue = invoice.discountValue || 0;
     const discountAmount = invoice.discountAmount || 0;
-
-    // app/api/invoice/pdf/route.js - ONLY the generateInvoiceHTML function needs updating
-
+    
     const generateInvoiceHTML = (copyType) => `
 <!DOCTYPE html>
 <html>
