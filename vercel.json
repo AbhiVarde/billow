@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "app/api/invoice/pdf/route.js": {
+      "maxDuration": 30,
+      "memory": 3008
+    }
+  }
+}
