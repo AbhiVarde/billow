@@ -109,6 +109,8 @@ const InvoicePage = ({
   invoiceItems,
   cgst,
   sgst,
+  igst,
+  isSameState,
   gstRate,
   supplierStateCode,
   customerStateCode,
@@ -252,32 +254,37 @@ const InvoicePage = ({
         </View>
         {gstRate > 0 && (
           <>
+            {isSameState ? (
+              <>
+                <View style={styles.summaryRow}>
+                  <Text>CGST ({gstRate / 2}%)</Text>
+                  <Text style={{ fontWeight: "medium" }}>
+                    ₹{cgst.toFixed(2)}
+                  </Text>
+                </View>
+                <View style={styles.summaryRow}>
+                  <Text>SGST / UTGST ({gstRate / 2}%)</Text>
+                  <Text style={{ fontWeight: "medium" }}>
+                    ₹{sgst.toFixed(2)}
+                  </Text>
+                </View>
+              </>
+            ) : (
+              <View style={styles.summaryRow}>
+                <Text>IGST ({gstRate}%)</Text>
+                <Text style={{ fontWeight: "medium" }}>₹{igst.toFixed(2)}</Text>
+              </View>
+            )}
             <View style={styles.summaryRow}>
-              <Text>CGST ({gstRate / 2}%)</Text>
-              <Text style={{ fontWeight: "medium" }}>₹{cgst.toFixed(2)}</Text>
-            </View>
-            <View style={styles.summaryRow}>
-              <Text>SGST / UTGST ({gstRate / 2}%)</Text>
-              <Text style={{ fontWeight: "medium" }}>₹{sgst.toFixed(2)}</Text>
+              <Text style={{ fontWeight: "medium" }}>Total GST</Text>
+              <Text style={{ fontWeight: "medium" }}>
+                ₹{(invoice.gstAmount || 0).toFixed(2)}
+              </Text>
             </View>
           </>
         )}
-        {invoice.discountAmount > 0 && (
-          <View style={[styles.summaryRow, { color: "#dc2626" }]}>
-            <Text>
-              Discount (
-              {invoice.discountType === "PERCENT"
-                ? `${invoice.discountValue}%`
-                : "Flat"}
-              )
-            </Text>
-            <Text style={{ fontWeight: "medium" }}>
-              −₹{invoice.discountAmount.toFixed(2)}
-            </Text>
-          </View>
-        )}
         <View style={[styles.summaryRow, styles.summaryTotal]}>
-          <Text>Total Amount</Text>
+          <Text>Grand Total</Text>
           <Text>₹{(invoice.totalAmount || 0).toFixed(2)}</Text>
         </View>
       </View>
@@ -348,6 +355,8 @@ const InvoicePDF = ({
   invoiceItems,
   cgst,
   sgst,
+  igst,
+  isSameState,
   gstRate,
   supplierStateCode,
   customerStateCode,
@@ -362,6 +371,8 @@ const InvoicePDF = ({
       invoiceItems={invoiceItems}
       cgst={cgst}
       sgst={sgst}
+      igst={igst}
+      isSameState={isSameState}
       gstRate={gstRate}
       supplierStateCode={supplierStateCode}
       customerStateCode={customerStateCode}
@@ -375,10 +386,12 @@ const InvoicePDF = ({
         invoiceItems={invoiceItems}
         cgst={cgst}
         sgst={sgst}
+        igst={igst}
+        isSameState={isSameState}
         gstRate={gstRate}
         supplierStateCode={supplierStateCode}
         customerStateCode={customerStateCode}
-        copyType="Duplicate"
+        copyType={copyType}
       />
     )}
   </Document>

@@ -49,6 +49,10 @@ export default function CreateInvoicePage() {
   const [discountType, setDiscountType] = useState("PERCENT");
   const [discountValue, setDiscountValue] = useState(0);
 
+  const BUSINESS_STATE = userDoc?.state;
+
+  console.log("USER DOC:", BUSINESS_STATE);
+
   useEffect(() => {
     if (authLoading) return;
 
@@ -174,13 +178,35 @@ export default function CreateInvoicePage() {
   };
 
   const calculateTotals = () => {
+    const selectedCustomer = customers.find(
+      (c) => c.$id === selectedCustomerId,
+    );
+    const customerState = selectedCustomer?.state || "";
+    const isSameState = BUSINESS_STATE === customerState;
+
+    console.log(
+      "Calculating totals. Business State:",
+      BUSINESS_STATE,
+      "Customer State:",
+      customerState,
+      "isSameState:",
+      isSameState,
+    );
+
     const itemsTotal = invoiceItems.reduce((sum, item) => sum + item.total, 0);
 
-    // Original GST without discount
-    const originalGst = invoiceItems.reduce(
+    // Calculate GST
+    const totalGst = invoiceItems.reduce(
       (sum, item) => sum + (item.total * item.gstRate) / 100,
       0,
     );
+
+    // For same state: split GST into CGST and SGST
+    const cgst = isSameState ? totalGst / 2 : 0;
+    const sgst = isSameState ? totalGst / 2 : 0;
+
+    // For different state: use IGST
+    const igst = !isSameState ? totalGst : 0;
 
     // Clamp discount value
     const maxDiscount = discountType === "PERCENT" ? 100 : itemsTotal;
@@ -192,12 +218,16 @@ export default function CreateInvoicePage() {
         ? (itemsTotal * clampedDiscount) / 100
         : clampedDiscount;
 
-    // Total after applying discount 
-    const total = itemsTotal + originalGst - discountAmount;
+    // Total after applying discount
+    const total = itemsTotal + totalGst - discountAmount;
 
     return {
-      subtotal: itemsTotal, // Original subtotal
-      gstAmount: originalGst, // Original GST
+      subtotal: itemsTotal,
+      gstAmount: totalGst,
+      cgst,
+      sgst,
+      igst,
+      isSameState,
       total,
       discountAmount,
     };
@@ -251,7 +281,8 @@ export default function CreateInvoicePage() {
 
     setCreating(true);
     try {
-      const { subtotal, gstAmount, total, discountAmount } = calculateTotals();
+      const { subtotal, gstAmount, cgst, sgst, igst, total, discountAmount } =
+        calculateTotals();
       const invoiceNumber = generateInvoiceNumber({
         sequence: invoices.length + 1,
       });
@@ -266,6 +297,9 @@ export default function CreateInvoicePage() {
           customerId: selectedCustomerId,
           subtotal,
           gstAmount,
+          cgst,
+          sgst,
+          igst,
           totalAmount: total,
           discountType,
           discountValue,
@@ -313,7 +347,16 @@ export default function CreateInvoicePage() {
     return null;
   }
 
-  const { subtotal, gstAmount, total, discountAmount } = calculateTotals();
+  const {
+    subtotal,
+    gstAmount,
+    cgst,
+    sgst,
+    igst,
+    isSameState,
+    total,
+    discountAmount,
+  } = calculateTotals();
   const selectedCustomer = customers.find((c) => c.$id === selectedCustomerId);
   const maxDiscount =
     discountType === "PERCENT"
@@ -544,14 +587,71 @@ export default function CreateInvoicePage() {
 
                   <div className="space-y-3 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Subtotal</span>
+                      <span className="text-muted-foreground">
+                        Taxable Value
+                      </span>
                       <span>₹{subtotal.toFixed(2)}</span>
                     </div>
 
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Total GST</span>
-                      <span>₹{gstAmount.toFixed(2)}</span>
-                    </div>
+                    {invoiceItems.length > 0 && (
+                      <>
+                        {isSameState ? (
+                          <>
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">
+                                CGST (
+                                {(
+                                  invoiceItems.reduce(
+                                    (sum, item) => sum + item.gstRate,
+                                    0,
+                                  ) /
+                                  invoiceItems.length /
+                                  2
+                                ).toFixed(1)}
+                                %)
+                              </span>
+                              <span>₹{cgst.toFixed(2)}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">
+                                SGST (
+                                {(
+                                  invoiceItems.reduce(
+                                    (sum, item) => sum + item.gstRate,
+                                    0,
+                                  ) /
+                                  invoiceItems.length /
+                                  2
+                                ).toFixed(1)}
+                                %)
+                              </span>
+                              <span>₹{sgst.toFixed(2)}</span>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">
+                              IGST (
+                              {(
+                                invoiceItems.reduce(
+                                  (sum, item) => sum + item.gstRate,
+                                  0,
+                                ) / invoiceItems.length
+                              ).toFixed(1)}
+                              %)
+                            </span>
+                            <span>₹{igst.toFixed(2)}</span>
+                          </div>
+                        )}
+
+                        <div className="flex justify-between font-medium">
+                          <span className="text-muted-foreground">
+                            Total GST
+                          </span>
+                          <span>₹{gstAmount.toFixed(2)}</span>
+                        </div>
+                      </>
+                    )}
 
                     {invoiceItems.length > 0 && (
                       <div className="flex flex-col gap-1.5">
@@ -612,7 +712,7 @@ export default function CreateInvoicePage() {
                     )}
 
                     <div className="border-t-[0.5px] pt-3 flex justify-between font-medium text-base">
-                      <span>Total Amount</span>
+                      <span>Grand Total</span>
                       <span>₹{total.toFixed(2)}</span>
                     </div>
                   </div>

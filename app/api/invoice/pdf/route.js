@@ -64,8 +64,13 @@ export async function GET(req) {
       }),
     );
 
-    const cgst = invoice.gstAmount / 2;
-    const sgst = invoice.gstAmount / 2;
+    const BUSINESS_STATE = userDoc?.state || "—";
+    const customerState = customer?.state || "—";
+    const isSameState = BUSINESS_STATE === customerState;
+
+    const cgst = invoice.cgst || 0;
+    const sgst = invoice.sgst || 0;
+    const igst = invoice.igst || 0;
     const gstRate = itemsWithProducts[0]?.gstRate || 0;
     const supplierStateCode = GST_STATE_CODES[userDoc.state] || "—";
     const customerStateCode = GST_STATE_CODES[customer.state] || "—";
@@ -80,6 +85,8 @@ export async function GET(req) {
         invoiceItems={itemsWithProducts}
         cgst={cgst}
         sgst={sgst}
+        igst={igst}
+        isSameState={isSameState}
         gstRate={gstRate}
         supplierStateCode={supplierStateCode}
         customerStateCode={customerStateCode}

@@ -166,8 +166,13 @@ export default function InvoiceViewPage() {
 
   const isPro = !!userDoc.isPro;
 
-  const cgst = invoice.gstAmount / 2;
-  const sgst = invoice.gstAmount / 2;
+  const BUSINESS_STATE = userDoc?.state || "—";
+  const customerState = customer?.state || "—";
+  const isSameState = BUSINESS_STATE === customerState;
+
+  const cgst = invoice.cgst || 0;
+  const sgst = invoice.sgst || 0;
+  const igst = invoice.igst || 0;
   const gstRate = invoiceItems[0]?.gstRate || 0;
 
   const supplierStateCode = GST_STATE_CODES[userDoc.state] || "—";
@@ -410,41 +415,44 @@ export default function InvoiceViewPage() {
 
                       {gstRate > 0 && (
                         <>
-                          <div className="flex justify-between">
-                            <span className="text-gray-700">
-                              CGST ({gstRate / 2}%)
-                            </span>
-                            <span className="font-medium">
-                              ₹{cgst.toFixed(2)}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-700">
-                              SGST / UTGST ({gstRate / 2}%)
-                            </span>
-                            <span className="font-medium">
-                              ₹{sgst.toFixed(2)}
-                            </span>
+                          {isSameState ? (
+                            <>
+                              <div className="flex justify-between">
+                                <span className="text-gray-700">
+                                  CGST ({gstRate / 2}%)
+                                </span>
+                                <span className="font-medium">
+                                  ₹{cgst.toFixed(2)}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-700">
+                                  SGST / UTGST ({gstRate / 2}%)
+                                </span>
+                                <span className="font-medium">
+                                  ₹{sgst.toFixed(2)}
+                                </span>
+                              </div>
+                            </>
+                          ) : (
+                            <div className="flex justify-between">
+                              <span className="text-gray-700">
+                                IGST ({gstRate}%)
+                              </span>
+                              <span className="font-medium">
+                                ₹{igst.toFixed(2)}
+                              </span>
+                            </div>
+                          )}
+                          <div className="flex justify-between font-medium">
+                            <span className="text-gray-700">Total GST</span>
+                            <span>₹{(invoice.gstAmount || 0).toFixed(2)}</span>
                           </div>
                         </>
                       )}
 
-                      {hasDiscount && (
-                        <div className="flex justify-between text-red-600">
-                          <span>
-                            Discount
-                            {discountType === "PERCENT"
-                              ? ` (${discountValue}%)`
-                              : " (Flat)"}
-                          </span>
-                          <span className="font-medium">
-                            −₹{discountAmount.toFixed(2)}
-                          </span>
-                        </div>
-                      )}
-
                       <div className="border-t border-gray-300 pt-3 flex justify-between font-bold text-base text-black">
-                        <span>Total Amount</span>
+                        <span>Grand Total</span>
                         <span>₹{(invoice.totalAmount || 0).toFixed(2)}</span>
                       </div>
                     </div>
