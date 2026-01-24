@@ -2,6 +2,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/contexts/auth-context";
+import { Analytics } from "@vercel/analytics/next";
 
 export const metadata = {
   title: {
@@ -50,6 +51,7 @@ export default function RootLayout({ children }) {
             {children}
             <Toaster position="bottom-right" />
           </AuthProvider>
+          <Analytics />
         </ThemeProvider>
       </body>
     </html>
