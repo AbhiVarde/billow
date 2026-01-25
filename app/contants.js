@@ -293,3 +293,5 @@ export const PRICING_FEATURES = {
     "Priority support",
   ],
 };
+
+export const GST_RATES = [0, 5, 12, 18, 28];

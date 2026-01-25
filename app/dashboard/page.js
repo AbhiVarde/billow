@@ -10,6 +10,7 @@ import {
   PRODUCT_TYPES,
   PRODUCT_UNITS,
   PLAN_LIMITS,
+  GST_RATES,
 } from "../contants";
 import { useAuth } from "@/contexts/auth-context";
 
@@ -333,12 +334,21 @@ const ProductFields = ({ form, setForm }) => (
     </div>
     <div className="space-y-1.5">
       <Label>GST %</Label>
-      <Input
-        type="number"
-        value={form.gstRate || ""}
-        onChange={(e) => setForm({ ...form, gstRate: e.target.value })}
-        placeholder="e.g. 18"
-      />
+      <Select
+        value={form.gstRate?.toString() || ""}
+        onValueChange={(val) => setForm({ ...form, gstRate: val })}
+      >
+        <SelectTrigger>
+          <SelectValue placeholder="Select GST rate" />
+        </SelectTrigger>
+        <SelectContent>
+          {GST_RATES.map((rate) => (
+            <SelectItem key={rate} value={rate.toString()}>
+              {rate}%
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   </>
 );
