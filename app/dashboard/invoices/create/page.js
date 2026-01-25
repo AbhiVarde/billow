@@ -280,9 +280,42 @@ export default function CreateInvoicePage() {
     }
 
     setCreating(true);
+
+    // Validation checks
+    if (!userDoc?.businessName || !userDoc?.gstin || !userDoc?.state) {
+      toast.error("Complete your business profile first");
+      setCreating(false);
+      return;
+    }
+
+    const selectedCustomer = customers.find(
+      (c) => c.$id === selectedCustomerId,
+    );
+    if (!selectedCustomer?.name || !selectedCustomer?.state) {
+      toast.error("Customer details incomplete");
+      setCreating(false);
+      return;
+    }
+
+    const hasInvalidItems = invoiceItems.some(
+      (item) => !item.name || item.quantity <= 0 || item.gstRate == null,
+    );
+    if (hasInvalidItems) {
+      toast.error("Product details incomplete");
+      setCreating(false);
+      return;
+    }
+
     try {
       const { subtotal, gstAmount, cgst, sgst, igst, total, discountAmount } =
         calculateTotals();
+
+      if (total <= 0 || subtotal <= 0) {
+        toast.error("Invalid invoice amount");
+        setCreating(false);
+        return;
+      }
+
       const invoiceNumber = generateInvoiceNumber({
         sequence: invoices.length + 1,
       });
