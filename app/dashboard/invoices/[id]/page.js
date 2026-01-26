@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Query } from "appwrite";
-import { account, databases, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite";
+import { databases, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite";
 import { useAuth } from "@/contexts/auth-context";
 
 import { Navbar } from "@/components/navbar";
@@ -232,7 +232,7 @@ export default function InvoiceViewPage() {
               <div className="border-b border-gray-300 px-4 sm:px-8 py-6 sm:py-8">
                 <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
                   <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold text-black">
+                    <h1 className="text-2xl sm:text-3xl font-medium text-black">
                       TAX INVOICE
                     </h1>
                     <p className="text-sm text-gray-600 mt-1">
@@ -241,7 +241,7 @@ export default function InvoiceViewPage() {
                     </p>
                   </div>
                   <div className="text-left sm:text-right">
-                    <p className="font-semibold text-lg text-black">
+                    <p className="font-medium text-lg text-black">
                       {invoice.invoiceNumber}
                     </p>
                     <p className="text-sm text-gray-600 mt-1">
@@ -254,10 +254,10 @@ export default function InvoiceViewPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 px-4 sm:px-8 py-6 sm:py-8 border-b border-gray-300">
                 <div>
-                  <h3 className="font-bold text-xs text-gray-500 mb-3 uppercase tracking-wide">
+                  <h3 className="font-medium text-xs text-gray-500 mb-3 uppercase tracking-wide">
                     FROM (SUPPLIER)
                   </h3>
-                  <p className="font-bold text-lg text-black mb-1">
+                  <p className="font-medium text-lg text-black mb-1">
                     {userDoc.businessName}
                   </p>
                   <p className="text-sm text-gray-700 leading-relaxed">
@@ -286,10 +286,10 @@ export default function InvoiceViewPage() {
                 </div>
 
                 <div>
-                  <h3 className="font-bold text-xs text-gray-500 mb-3 uppercase tracking-wide">
+                  <h3 className="font-medium text-xs text-gray-500 mb-3 uppercase tracking-wide">
                     TO (BILL TO)
                   </h3>
-                  <p className="font-bold text-lg text-black mb-1">
+                  <p className="font-medium text-lg text-black mb-1">
                     {customer.name}
                   </p>
                   <p className="text-sm text-gray-700 leading-relaxed">
@@ -322,26 +322,26 @@ export default function InvoiceViewPage() {
                 <table className="w-full text-xs sm:text-sm border-collapse min-w-full">
                   <thead>
                     <tr className="border-b border-gray-300 bg-gray-100">
-                      <th className="text-left py-2 px-2 font-semibold">
+                      <th className="text-left py-2 px-2 font-medium">
                         Description of Goods
                       </th>
-                      <th className="text-center py-2 px-2 font-semibold w-24">
+                      <th className="text-center py-2 px-2 font-medium w-24">
                         HSN/SAC
                       </th>
-                      <th className="text-center py-2 px-2 font-semibold w-15">
+                      <th className="text-center py-2 px-2 font-medium w-15">
                         Qty
                       </th>
-                      <th className="text-center py-2 px-2 font-semibold w-15">
+                      <th className="text-center py-2 px-2 font-medium w-15">
                         Unit
                       </th>
-                      <th className="text-right py-2 px-2 font-semibold w-24">
-                        Rate (₹)
+                      <th className="text-right py-2 px-2 font-medium w-24">
+                        Rate (Rs.)
                       </th>
-                      <th className="text-center py-2 px-2 font-semibold w-15">
+                      <th className="text-center py-2 px-2 font-medium w-15">
                         GST %
                       </th>
-                      <th className="text-right py-2 px-2 font-semibold w-30">
-                        Amount (₹)
+                      <th className="text-right py-2 px-2 font-medium w-30">
+                        Amount (Rs.)
                       </th>
                     </tr>
                   </thead>
@@ -368,7 +368,7 @@ export default function InvoiceViewPage() {
                         </td>
 
                         <td className="text-right py-2 px-2 text-gray-700">
-                          ₹{Number(item.price).toFixed(2)}
+                          Rs. {Number(item.price).toFixed(2)}
                         </td>
 
                         <td className="text-center py-2 px-2 text-gray-700">
@@ -376,7 +376,7 @@ export default function InvoiceViewPage() {
                         </td>
 
                         <td className="text-right py-2 px-2 font-medium text-black">
-                          ₹{Number(item.total).toFixed(2)}
+                          Rs. {Number(item.total).toFixed(2)}
                         </td>
                       </tr>
                     ))}
@@ -393,7 +393,7 @@ export default function InvoiceViewPage() {
                             : "(Flat)"}
                         </td>
                         <td className="text-right py-2 px-2 font-medium text-red-600">
-                          −₹{discountAmount.toFixed(2)}
+                          -Rs. {discountAmount.toFixed(2)}
                         </td>
                       </tr>
                     )}
@@ -402,14 +402,14 @@ export default function InvoiceViewPage() {
 
                 <div className="mt-8 sm:mt-10 space-y-6">
                   <div className="border border-gray-300 rounded-lg overflow-hidden w-full">
-                    <div className="bg-gray-100 px-4 sm:px-6 py-3 font-semibold border-b border-gray-300 text-black">
+                    <div className="bg-gray-100 px-4 sm:px-6 py-3 font-medium border-b border-gray-300 text-black">
                       Amount Summary
                     </div>
                     <div className="p-4 sm:p-6 space-y-3 text-sm">
                       <div className="flex justify-between">
                         <span className="text-gray-700">Taxable Value</span>
                         <span className="font-medium">
-                          ₹{(invoice.subtotal || 0).toFixed(2)}
+                          Rs. {(invoice.subtotal || 0).toFixed(2)}
                         </span>
                       </div>
 
@@ -422,7 +422,7 @@ export default function InvoiceViewPage() {
                                   CGST ({gstRate / 2}%)
                                 </span>
                                 <span className="font-medium">
-                                  ₹{cgst.toFixed(2)}
+                                  Rs. {cgst.toFixed(2)}
                                 </span>
                               </div>
                               <div className="flex justify-between">
@@ -430,7 +430,7 @@ export default function InvoiceViewPage() {
                                   SGST / UTGST ({gstRate / 2}%)
                                 </span>
                                 <span className="font-medium">
-                                  ₹{sgst.toFixed(2)}
+                                  Rs. {sgst.toFixed(2)}
                                 </span>
                               </div>
                             </>
@@ -440,28 +440,30 @@ export default function InvoiceViewPage() {
                                 IGST ({gstRate}%)
                               </span>
                               <span className="font-medium">
-                                ₹{igst.toFixed(2)}
+                                Rs. {igst.toFixed(2)}
                               </span>
                             </div>
                           )}
                           <div className="flex justify-between font-medium">
                             <span className="text-gray-700">Total GST</span>
-                            <span>₹{(invoice.gstAmount || 0).toFixed(2)}</span>
+                            <span>
+                              Rs. {(invoice.gstAmount || 0).toFixed(2)}
+                            </span>
                           </div>
                         </>
                       )}
 
-                      <div className="border-t border-gray-300 pt-3 flex justify-between font-bold text-base text-black">
+                      <div className="border-t border-gray-300 pt-3 flex justify-between font-medium text-base text-black">
                         <span>Grand Total</span>
-                        <span>₹{(invoice.totalAmount || 0).toFixed(2)}</span>
+                        <span>Rs. {(invoice.totalAmount || 0).toFixed(2)}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="text-sm text-gray-700 italic">
+                  <div className="text-sm text-gray-700">
                     <p>
                       Amount in words:{" "}
-                      <span className="font-semibold text-black not-italic">
+                      <span className="font-medium text-black not-italic">
                         Rupees {numberToWords(invoice.totalAmount || 0)} Only
                       </span>
                     </p>
@@ -472,7 +474,7 @@ export default function InvoiceViewPage() {
               <div className="border-t border-gray-300 bg-gray-50 px-4 sm:px-8 py-6 text-sm text-gray-700">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <h4 className="font-semibold text-black mb-2">
+                    <h4 className="font-medium text-black mb-2">
                       Bank Details
                     </h4>
                     <p>
@@ -489,7 +491,7 @@ export default function InvoiceViewPage() {
                     </p>
                   </div>
                   <div className="text-left md:text-left pt-3 md:pt-0">
-                    <h4 className="font-semibold text-black mb-2">
+                    <h4 className="font-medium text-black mb-2">
                       Terms & Conditions
                     </h4>
                     <p className="mb-1">

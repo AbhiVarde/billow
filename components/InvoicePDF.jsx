@@ -76,7 +76,6 @@ const styles = StyleSheet.create({
     marginTop: 10,
     fontSize: 10,
     color: "#374151",
-    fontStyle: "italic",
   },
   footer: {
     marginTop: 12,
@@ -187,9 +186,9 @@ const InvoicePage = ({
         <Text style={[styles.col2, styles.tableHeaderText]}>HSN/SAC</Text>
         <Text style={[styles.col3, styles.tableHeaderText]}>Qty</Text>
         <Text style={[styles.col4, styles.tableHeaderText]}>Unit</Text>
-        <Text style={[styles.col5, styles.tableHeaderText]}>Rate (₹)</Text>
+        <Text style={[styles.col5, styles.tableHeaderText]}>Rate (Rs.)</Text>
         <Text style={[styles.col6, styles.tableHeaderText]}>GST %</Text>
-        <Text style={[styles.col7, styles.tableHeaderText]}>Amount (₹)</Text>
+        <Text style={[styles.col7, styles.tableHeaderText]}>Amount (Rs.)</Text>
       </View>
 
       {invoiceItems.map((item, index) => (
@@ -207,13 +206,13 @@ const InvoicePage = ({
             {item.unit}
           </Text>
           <Text style={[styles.col5, styles.tableText]}>
-            ₹{Number(item.price).toFixed(2)}
+            Rs. {Number(item.price).toFixed(2)}
           </Text>
           <Text style={[styles.col6, styles.tableText]}>{item.gstRate}%</Text>
           <Text
             style={[styles.col7, styles.tableText, { fontWeight: "medium" }]}
           >
-            ₹{Number(item.total).toFixed(2)}
+            Rs. {Number(item.total).toFixed(2)}
           </Text>
         </View>
       ))}
@@ -236,7 +235,7 @@ const InvoicePage = ({
               { color: "#dc2626", fontWeight: "medium" },
             ]}
           >
-            −₹{invoice.discountAmount.toFixed(2)}
+            -Rs. {invoice.discountAmount.toFixed(2)}
           </Text>
         </View>
       )}
@@ -249,7 +248,7 @@ const InvoicePage = ({
         <View style={styles.summaryRow}>
           <Text>Taxable Value</Text>
           <Text style={{ fontWeight: "medium" }}>
-            ₹{(invoice.subtotal || 0).toFixed(2)}
+            Rs. {(invoice.subtotal || 0).toFixed(2)}
           </Text>
         </View>
         {gstRate > 0 && (
@@ -259,33 +258,35 @@ const InvoicePage = ({
                 <View style={styles.summaryRow}>
                   <Text>CGST ({gstRate / 2}%)</Text>
                   <Text style={{ fontWeight: "medium" }}>
-                    ₹{cgst.toFixed(2)}
+                    Rs. {cgst.toFixed(2)}
                   </Text>
                 </View>
                 <View style={styles.summaryRow}>
                   <Text>SGST / UTGST ({gstRate / 2}%)</Text>
                   <Text style={{ fontWeight: "medium" }}>
-                    ₹{sgst.toFixed(2)}
+                    Rs. {sgst.toFixed(2)}
                   </Text>
                 </View>
               </>
             ) : (
               <View style={styles.summaryRow}>
                 <Text>IGST ({gstRate}%)</Text>
-                <Text style={{ fontWeight: "medium" }}>₹{igst.toFixed(2)}</Text>
+                <Text style={{ fontWeight: "medium" }}>
+                  Rs. {igst.toFixed(2)}
+                </Text>
               </View>
             )}
             <View style={styles.summaryRow}>
               <Text style={{ fontWeight: "medium" }}>Total GST</Text>
               <Text style={{ fontWeight: "medium" }}>
-                ₹{(invoice.gstAmount || 0).toFixed(2)}
+                Rs. {(invoice.gstAmount || 0).toFixed(2)}
               </Text>
             </View>
           </>
         )}
         <View style={[styles.summaryRow, styles.summaryTotal]}>
           <Text>Grand Total</Text>
-          <Text>₹{(invoice.totalAmount || 0).toFixed(2)}</Text>
+          <Text>Rs. {(invoice.totalAmount || 0).toFixed(2)}</Text>
         </View>
       </View>
     </View>
