@@ -7,6 +7,7 @@ import { Container } from "@/components/container";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PRICING_FEATURES } from "@/app/contants";
+import { toast } from "sonner";
 
 export function PricingSection() {
   const [isPro, setIsPro] = useState(false);
@@ -101,12 +102,13 @@ export function PricingSection() {
                 </Button>
               ) : (
                 <Button
-                  asChild
+                  onClick={() => {
+                    navigator.clipboard.writeText("teambillow@gmail.com");
+                    toast.success("Email copied! Contact us to upgrade to Pro");
+                  }}
                   className="h-8 px-5 rounded-full text-[13px] bg-primary text-primary-foreground hover:bg-primary/90"
                 >
-                  <a href="mailto:teambillow@gmail.com?subject=Upgrade%20to%20Billow%20Pro&body=My%20registered%20email%20is%20_____%0A%0AThank%20you!">
-                    Upgrade to Pro
-                  </a>
+                  Contact for Pro Access
                 </Button>
               )}
             </div>

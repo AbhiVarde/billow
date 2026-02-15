@@ -133,7 +133,7 @@ export function Navbar() {
             {[
               ["features", "Features"],
               ["how-it-works", "How it works"],
-              // ["pricing", "Pricing"],
+              ["pricing", "Pricing"],
               ["faqs", "FAQs"],
             ].map(([id, label]) => (
               <Link
@@ -247,7 +247,7 @@ export function Navbar() {
               {[
                 ["features", "Features"],
                 ["how-it-works", "How it works"],
-                // ["pricing", "Pricing"],
+                ["pricing", "Pricing"],
                 ["faqs", "FAQs"],
               ].map(([id, label]) => (
                 <Link
