@@ -96,12 +96,24 @@ export default function SetupPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (
-      !formData.businessName.trim() ||
-      !formData.gstin.trim() ||
-      !formData.state ||
-      !formData.businessType
-    ) {
+    const requiredFields = [
+      "businessName",
+      "gstin",
+      "state",
+      "businessType",
+      "pan",
+      "address",
+      "phone",
+      "bankName",
+      "bankIfsc",
+      "bankAccountNo",
+    ];
+
+    const hasEmptyFields = requiredFields.some(
+      (field) => !formData[field]?.trim(),
+    );
+
+    if (hasEmptyFields) {
       toast.error("Please fill all required fields");
       return;
     }
@@ -118,7 +130,7 @@ export default function SetupPage() {
         businessType: formData.businessType,
         pan: formData.pan.trim(),
         address: formData.address.trim(),
-        phone: formData.phone.trim() || null,
+        phone: formData.phone.trim(),
         bankName: formData.bankName.trim(),
         bankIfsc: formData.bankIfsc.trim(),
         bankAccountNo: formData.bankAccountNo.trim(),
