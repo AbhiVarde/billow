@@ -115,12 +115,34 @@ const getEntityConfig = (type) => {
 };
 
 const validateForm = (type, form) => {
-  const config = getEntityConfig(type);
-  if (!config) return false;
-  return config.fields.every((field) => {
-    const value = form[field];
-    return typeof value === "string" ? value.trim() : value;
-  });
+  if (type === ENTITY_TYPES.CUSTOMER) {
+    const requiredFields = [
+      "name",
+      "gstin",
+      "state",
+      "pan",
+      "phone",
+      "address",
+    ];
+    return requiredFields.every((field) => form[field]?.trim());
+  }
+
+  if (type === ENTITY_TYPES.PRODUCT) {
+    const requiredFields = [
+      "name",
+      "hsn",
+      "price",
+      "gstRate",
+      "unit",
+      "productType",
+    ];
+    return requiredFields.every((field) => {
+      const value = form[field];
+      return typeof value === "string" ? value.trim() : value;
+    });
+  }
+
+  return false;
 };
 
 const prepareFormData = (type, form) => {
@@ -352,6 +374,7 @@ const ProductFields = ({ form, setForm }) => (
     </div>
   </>
 );
+
 export default function DashboardPage() {
   const { user, userDoc, loading: authLoading } = useAuth();
   const router = useRouter();
@@ -827,51 +850,57 @@ export default function DashboardPage() {
 
                 <TabsContent value="invoices" className="mt-4">
                   <div className="flex flex-col sm:flex-row gap-3 mb-4">
-                    <Input
-                      placeholder="Search by invoice number or customer..."
-                      value={filters.invoice}
-                      onChange={(e) =>
-                        setFilters({ ...filters, invoice: e.target.value })
-                      }
-                      className="w-full sm:max-w-xs"
-                    />
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
-                          variant="outline"
-                          className="w-full sm:w-60 justify-start text-left font-normal"
-                        >
-                          <CalendarIcon className="h-4 w-4" />
-                          {filters.date ? (
-                            format(filters.date, "PPP")
-                          ) : (
-                            <span>Pick a date</span>
+                    {isPro && (
+                      <Input
+                        placeholder="Search by invoice number or customer..."
+                        value={filters.invoice}
+                        onChange={(e) =>
+                          setFilters({ ...filters, invoice: e.target.value })
+                        }
+                        className="w-full sm:max-w-xs"
+                      />
+                    )}
+                    {isPro && (
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className="w-full sm:w-60 justify-start text-left font-normal"
+                          >
+                            <CalendarIcon className="h-4 w-4" />
+                            {filters.date ? (
+                              format(filters.date, "PPP")
+                            ) : (
+                              <span>Pick a date</span>
+                            )}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={filters.date}
+                            onSelect={(date) =>
+                              setFilters({ ...filters, date })
+                            }
+                            initialFocus
+                          />
+                          {filters.date && (
+                            <div className="p-3 border-t">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="w-full"
+                                onClick={() =>
+                                  setFilters({ ...filters, date: null })
+                                }
+                              >
+                                Clear date
+                              </Button>
+                            </div>
                           )}
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={filters.date}
-                          onSelect={(date) => setFilters({ ...filters, date })}
-                          initialFocus
-                        />
-                        {filters.date && (
-                          <div className="p-3 border-t">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="w-full"
-                              onClick={() =>
-                                setFilters({ ...filters, date: null })
-                              }
-                            >
-                              Clear date
-                            </Button>
-                          </div>
-                        )}
-                      </PopoverContent>
-                    </Popover>
+                        </PopoverContent>
+                      </Popover>
+                    )}
                     <div className="flex items-center gap-3 sm:ml-auto">
                       <div className="text-sm text-muted-foreground">
                         Showing {filtered.invoices.length} of{" "}
@@ -881,7 +910,7 @@ export default function DashboardPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => exportToCSV("invoices")}
-                        disabled={filtered.invoices.length === 0}
+                        disabled={!isPro || filtered.invoices.length === 0}
                       >
                         <Download className="w-4 h-4" />
                         Export
@@ -961,14 +990,16 @@ export default function DashboardPage() {
                     />
                   )}
                   <div className="flex flex-col sm:flex-row gap-3 mb-4">
-                    <Input
-                      placeholder="Search by name, GSTIN, or state..."
-                      value={filters.customer}
-                      onChange={(e) =>
-                        setFilters({ ...filters, customer: e.target.value })
-                      }
-                      className="w-full sm:max-w-xs"
-                    />
+                    {isPro && (
+                      <Input
+                        placeholder="Search by name, GSTIN, or state..."
+                        value={filters.customer}
+                        onChange={(e) =>
+                          setFilters({ ...filters, customer: e.target.value })
+                        }
+                        className="w-full sm:max-w-xs"
+                      />
+                    )}
                     <div className="flex items-center gap-3 sm:ml-auto">
                       <div className="text-sm text-muted-foreground">
                         {filtered.customers.length} of {data.customers.length}
@@ -977,7 +1008,7 @@ export default function DashboardPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => exportToCSV("customers")}
-                        disabled={filtered.customers.length === 0}
+                        disabled={!isPro || filtered.customers.length === 0}
                       >
                         <Download className="w-4 h-4" />
                         Export
@@ -1060,14 +1091,16 @@ export default function DashboardPage() {
                     />
                   )}
                   <div className="flex flex-col sm:flex-row gap-3 mb-4">
-                    <Input
-                      placeholder="Search by name, HSN, or type..."
-                      value={filters.product}
-                      onChange={(e) =>
-                        setFilters({ ...filters, product: e.target.value })
-                      }
-                      className="w-full sm:max-w-xs"
-                    />
+                    {isPro && (
+                      <Input
+                        placeholder="Search by name, HSN, or type..."
+                        value={filters.product}
+                        onChange={(e) =>
+                          setFilters({ ...filters, product: e.target.value })
+                        }
+                        className="w-full sm:max-w-xs"
+                      />
+                    )}
                     <div className="flex items-center gap-3 sm:ml-auto">
                       <div className="text-sm text-muted-foreground">
                         {filtered.products.length} of {data.products.length}
@@ -1076,7 +1109,7 @@ export default function DashboardPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => exportToCSV("products")}
-                        disabled={filtered.products.length === 0}
+                        disabled={!isPro || filtered.products.length === 0}
                       >
                         <Download className="w-4 h-4" />
                         Export
