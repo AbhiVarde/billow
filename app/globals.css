@@ -1,41 +1,10 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "CursorGothic";
-  src: url("/fonts/CursorGothic-Regular.woff2") format("woff2");
-  font-display: swap;
-  font-weight: 400;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: "CursorGothic";
-  src: url("/fonts/CursorGothic-Italic.woff2") format("woff2");
-  font-display: swap;
-  font-weight: 400;
-  font-style: italic;
-}
-
-@font-face {
-  font-family: "CursorGothic";
-  src: url("/fonts/CursorGothic-Bold.woff2") format("woff2");
-  font-display: swap;
-  font-weight: 700;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: "CursorGothic";
-  src: url("/fonts/CursorGothic-BoldItalic.woff2") format("woff2");
-  font-display: swap;
-  font-weight: 700;
-  font-style: italic;
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "CursorGothic", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-base);
+  --font-mono: var(--font-mono-base);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -107,21 +76,26 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans-base), sans-serif;
   }
 
-  /* Hide scrollbar for Chrome, Safari and Opera */
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-mono-base), monospace;
+  }
+
   *::-webkit-scrollbar {
     display: none;
   }
 
-  /* Hide scrollbar for IE, Edge and Firefox */
   * {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
 
-  /* Sonner Toast Overrides */
   [data-sonner-toast] {
     background: var(--card) !important;
     border: none !important;
@@ -144,18 +118,15 @@
     background: var(--card) !important;
   }
 
-  /* Toast icon colors */
   [data-sonner-toast] [data-icon] {
     color: var(--card-foreground) !important;
   }
 
-  /* Toast title and description */
   [data-sonner-toast] [data-title],
   [data-sonner-toast] [data-description] {
     color: var(--card-foreground) !important;
   }
 
-  /* Remove default colored backgrounds */
   [data-sonner-toast][data-styled="true"] {
     background: var(--card) !important;
   }

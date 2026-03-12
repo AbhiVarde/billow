@@ -1,8 +1,25 @@
+import { Plus_Jakarta_Sans, Fira_Code } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/contexts/auth-context";
 import { Analytics } from "@vercel/analytics/next";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+  preload: true,
+  variable: "--font-sans-base",
+});
+
+const firaCode = Fira_Code({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  preload: true,
+  variable: "--font-mono-base",
+});
 
 export const metadata = {
   title: {
@@ -11,9 +28,7 @@ export const metadata = {
   },
   description:
     "Billow helps vendors create GST-compliant invoices easily. No accounting knowledge required.",
-
   applicationName: "Billow",
-
   keywords: [
     "GST invoice",
     "GST billing",
@@ -21,7 +36,6 @@ export const metadata = {
     "vendor billing",
     "simple GST software",
   ],
-
   openGraph: {
     title: "Billow // Simple GST Invoicing",
     description:
@@ -36,7 +50,6 @@ export const metadata = {
       },
     ],
   },
-
   twitter: {
     card: "summary_large_image",
     title: "Billow // Simple GST Invoicing",
@@ -49,7 +62,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="antialiased">
+      <body
+        className={`${plusJakartaSans.variable} ${firaCode.variable} antialiased`}
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
